@@ -202,8 +202,8 @@ private fun scheme(p: CtrlPalette): ColorScheme {
     )
 }
 
-private val DarkScheme = scheme(CtrlColors.Dark)
-private val LightScheme = scheme(CtrlColors.Light)
+private val DarkScheme get() = scheme(CtrlColors.Dark)
+private val LightScheme get() = scheme(CtrlColors.Light)
 
 private fun instrumentSans(weight: Int) = Font(
     R.font.instrument_sans,
