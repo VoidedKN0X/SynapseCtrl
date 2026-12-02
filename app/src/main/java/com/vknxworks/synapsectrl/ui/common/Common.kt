@@ -272,7 +272,7 @@ fun Tag(text: String, color: androidx.compose.ui.graphics.Color = CtrlColors.Acc
 /** A number with a label, for the Overview and summaries. */
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null) {
-    CtrlCard(modifier, contentPadding = PaddingValues(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    CtrlCard(modifier, contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CtrlLabel(label)
         Text(value, style = CtrlType.Metric, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

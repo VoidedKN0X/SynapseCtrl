@@ -2,6 +2,14 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.8.3 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+
+- **Text in the cards no longer touches the edge.** The filled cards, such as the number tiles on the Overview, had space above and below their contents but none on the left and right, so labels, numbers and rows sat right against the card's rounded edge. The number tiles now keep 14dp and the other cards 16dp of space on each side, like the design.
+
 ## v1.8.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
