@@ -1,6 +1,6 @@
 # SynapseCtrl
 
-Android admin app for a self-hosted Matrix Synapse server (users, invites, rooms, media, reports, server health). It's an admin tool, not a chat client; ChatCtrl is the chat client. Part of the VKNXWorks Ctrl series: same look, structure and libraries as AdCtrl, ProxCtrl and the other Ctrl apps (Kotlin, Compose, Material 3, manual `AppContainer` DI, OkHttp + kotlinx.serialization, the shared "Ctrl / Signal" look in `ui/theme` and `ui/components/Ctrl.kt`). Google-free and telemetry-free: no Google Play services, Firebase, ML Kit, Play Core, Tink or WebView. It must build for F-Droid, for arm64-v8a only.
+Android admin app for a self-hosted Matrix Synapse server (users, invites, rooms, media, reports, server health). It's an admin tool, not a chat client; ChatCtrl is the chat client. Part of the VKNXWorks Ctrl series: same look, structure and libraries as AdCtrl, ProxCtrl and the other Ctrl apps (Kotlin, Compose, Material 3, manual `AppContainer` DI, OkHttp + kotlinx.serialization, the shared "Ctrl / Pulse" look in `ui/theme` and `ui/components/Ctrl.kt`). Google-free and telemetry-free: no Google Play services, Firebase, ML Kit, Play Core, Tink or WebView. It must build for F-Droid, for arm64-v8a only.
 
 ## Working on this repo
 

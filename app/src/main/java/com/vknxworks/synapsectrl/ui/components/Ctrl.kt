@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.components
 
+import com.vknxworks.synapsectrl.ui.theme.PulseColors
 import com.vknxworks.synapsectrl.ui.lock.GuardWindow
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -117,7 +118,7 @@ fun CtrlWordmark(modifier: Modifier = Modifier) {
 /** A section label: JetBrains Mono, upper case, wide tracking, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** An 8dp square status dot. */
@@ -171,8 +172,8 @@ fun Modifier.topDivider(color: Color = CtrlColors.Outline): Modifier = drawBehin
 /** A 6dp progress bar. */
 @Composable
 fun CtrlProgress(fraction: Float, modifier: Modifier = Modifier, color: Color = CtrlColors.TrackFill) {
-    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(CtrlColors.Track)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(color))
+    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(percent = 50)).background(CtrlColors.Track)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(percent = 50)).background(color))
     }
 }
 
@@ -209,11 +210,11 @@ fun CtrlSwitch(
             Modifier
                 .alpha(if (enabled) 1f else 0.4f)
                 .size(width = 52.dp, height = 32.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(percent = 50))
                 .background(track)
                 .padding(4.dp),
         ) {
-            Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape(7.dp)).background(knob))
+            Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))
         }
     }
 }
@@ -231,10 +232,10 @@ fun CtrlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 56.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CtrlColors.Accent,
-            contentColor = CtrlColors.OnAccent,
+            containerColor = PulseColors.Strong,
+            contentColor = PulseColors.OnStrong,
             disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Disabled,
         ),
@@ -321,20 +322,20 @@ fun CtrlFilterChip(
         onClick = onClick,
         label = label,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(percent = 50),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = CtrlColors.Surface,
             labelColor = CtrlColors.Text,
-            selectedContainerColor = CtrlColors.Accent,
-            selectedLabelColor = CtrlColors.OnAccent,
-            selectedLeadingIconColor = CtrlColors.OnAccent,
-            selectedTrailingIconColor = CtrlColors.OnAccent,
+            selectedContainerColor = PulseColors.Strong,
+            selectedLabelColor = PulseColors.OnStrong,
+            selectedLeadingIconColor = PulseColors.OnStrong,
+            selectedTrailingIconColor = PulseColors.OnStrong,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = selected,
             borderColor = CtrlColors.ControlOutline,
-            selectedBorderColor = CtrlColors.Accent,
+            selectedBorderColor = PulseColors.Strong,
         ),
     )
 }
@@ -499,7 +500,7 @@ fun CtrlBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier
             .fillMaxWidth()
@@ -530,14 +531,14 @@ fun CtrlBottomBar(
                     Modifier
                         .height(48.dp)
                         .clip(CtrlShapes.Control)
-                        .background(CtrlColors.Accent)
+                        .background(PulseColors.Strong)
                         .then(select)
                         .padding(horizontal = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(item.icon, null, Modifier.size(18.dp), tint = CtrlColors.OnAccent)
+                    Icon(item.icon, null, Modifier.size(18.dp), tint = PulseColors.OnStrong)
                     Spacer(Modifier.width(8.dp))
-                    Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.OnAccent, maxLines = 1)
+                    Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.OnStrong, maxLines = 1)
                 }
             } else {
                 Box(Modifier.size(48.dp).clip(CtrlShapes.Control).then(select), contentAlignment = Alignment.Center) {

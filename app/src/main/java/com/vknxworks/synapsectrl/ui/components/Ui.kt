@@ -62,7 +62,7 @@ import com.vknxworks.synapsectrl.ui.theme.Gutter
 
 // ---------- Top bars ----------
 
-/** Top bar for pushed screens: a 44dp square back button and the title in Space Grotesk. */
+/** Top bar for pushed screens: a 44dp square back button and the title in Instrument Sans. */
 @Composable
 fun ScreenTopBar(
     title: String,
@@ -146,8 +146,8 @@ fun ProfileButton() {
         }
         if (connected) {
             Box(
-                Modifier.align(Alignment.BottomEnd).size(10.dp).clip(RoundedCornerShape(4.dp))
-                    .background(CtrlColors.Accent).border(2.dp, CtrlColors.Background, RoundedCornerShape(4.dp)),
+                Modifier.align(Alignment.BottomEnd).size(10.dp).clip(RoundedCornerShape(percent = 50))
+                    .background(CtrlColors.Accent).border(2.dp, CtrlColors.Background, RoundedCornerShape(percent = 50)),
             )
         }
     }
