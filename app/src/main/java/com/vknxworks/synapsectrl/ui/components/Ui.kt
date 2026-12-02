@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.components
 
+import com.vknxworks.synapsectrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,7 +63,7 @@ import com.vknxworks.synapsectrl.ui.theme.Gutter
 
 // ---------- Top bars ----------
 
-/** Top bar for pushed screens: a 44dp square back button and the title in Instrument Sans. */
+/** Top bar for pushed screens: a 44dp square back button and the title in the system font. */
 @Composable
 fun ScreenTopBar(
     title: String,
@@ -105,9 +106,9 @@ fun TabTitle(
             CtrlWordmark(Modifier.weight(1f))
             if (showProfile) ProfileButton()
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(2.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             trailing()
         }
     }
@@ -208,7 +209,9 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(18.dp), tint = if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint)
+            }
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {

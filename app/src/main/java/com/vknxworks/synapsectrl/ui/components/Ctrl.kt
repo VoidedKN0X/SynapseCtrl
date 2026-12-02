@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.components
 
+import androidx.compose.ui.draw.shadow
 import com.vknxworks.synapsectrl.ui.theme.PulseColors
 import com.vknxworks.synapsectrl.ui.lock.GuardWindow
 import androidx.compose.animation.animateColorAsState
@@ -491,48 +492,49 @@ fun CtrlBottomBar(
 ) {
     val haptics = LocalHapticFeedback.current
     val shape = RoundedCornerShape(percent = 50)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .height(64.dp)
-            .clip(shape)
-            .background(CtrlColors.Surface.copy(alpha = 0.92f))
-            .border(ControlBorder, shape)
-            .padding(horizontal = 8.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items.forEachIndexed { i, item ->
-            val selected = i == selectedIndex
-            val select = Modifier.selectable(
-                selected = selected,
-                onClick = {
-                    if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSelect(i)
-                },
-                role = Role.Tab,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(bounded = true),
-            )
-            if (selected) {
-                Row(
-                    Modifier
-                        .height(48.dp)
-                        .clip(CtrlShapes.Control)
-                        .background(PulseColors.Strong)
-                        .then(select)
-                        .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(item.icon, null, Modifier.size(18.dp), tint = PulseColors.OnStrong)
-                    Spacer(Modifier.width(8.dp))
-                    Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.OnStrong, maxLines = 1)
-                }
-            } else {
-                Box(Modifier.size(48.dp).clip(CtrlShapes.Control).then(select), contentAlignment = Alignment.Center) {
-                    Icon(item.icon, item.label, Modifier.size(20.dp), tint = CtrlColors.Muted)
+    // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
+    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier
+                .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(PulseColors.Bar)
+                .padding(horizontal = 6.dp)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            items.forEachIndexed { i, item ->
+                val selected = i == selectedIndex
+                val select = Modifier.selectable(
+                    selected = selected,
+                    onClick = {
+                        if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(i)
+                    },
+                    role = Role.Tab,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(bounded = true),
+                )
+                if (selected) {
+                    Row(
+                        Modifier
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(percent = 50))
+                            .background(PulseColors.Strong)
+                            .then(select)
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(item.icon, null, Modifier.size(18.dp), tint = PulseColors.OnStrong)
+                        Spacer(Modifier.width(8.dp))
+                        Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.OnStrong, maxLines = 1)
+                    }
+                } else {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(percent = 50)).then(select), contentAlignment = Alignment.Center) {
+                        Icon(item.icon, item.label, Modifier.size(20.dp), tint = CtrlColors.Muted)
+                    }
                 }
             }
         }

@@ -256,6 +256,6 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 SynapseCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The bundled fonts are licensed under the SIL Open Font License 1.1: [Instrument Sans](https://github.com/Instrument/instrument-sans) (see `FONT-LICENSE-InstrumentSans.txt`) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (see `FONT-LICENSE-JetBrainsMono.txt`).
+The bundled [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1 (see `FONT-LICENSE-JetBrainsMono.txt`).
 
 SynapseCtrl is an independent app and isn't made by or affiliated with Element (New Vector Ltd) or The Matrix.org Foundation. Matrix and Synapse are trademarks of their owners.
