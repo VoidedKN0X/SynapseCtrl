@@ -2,6 +2,15 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.8.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+
+- **The Pulse ring on the main screen.** The overview opens with active users inside a glowing ring, lit for their share of all accounts. Rooms, media and reports sit in one row under it.
+- **The status bar follows the theme.** The strip behind the clock and icons now shows the app's soft accent glow over its background instead of plain black (or white), and lists scroll softly under it instead of stopping at a hard edge.
+
 ## v1.7.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

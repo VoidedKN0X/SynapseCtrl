@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.nav
 
+import com.vknxworks.synapsectrl.ui.theme.PulseStatusBar
 import com.vknxworks.synapsectrl.ui.theme.pulseGlow
 import com.vknxworks.synapsectrl.ui.theme.LocalCtrlColors
 import androidx.annotation.StringRes
@@ -199,6 +200,7 @@ private fun MainScaffold() {
                     onSelect = ::selectTab,
                 )
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }

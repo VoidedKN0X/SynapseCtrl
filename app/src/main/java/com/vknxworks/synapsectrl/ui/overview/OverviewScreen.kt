@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.overview
 
+import com.vknxworks.synapsectrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,22 +116,25 @@ fun OverviewScreen() {
                         if (err != null && state?.loading != true) ErrorBlock(err) { scope.launch { c.overview.refresh(force = true) } } else Loading()
                     }
                 } else {
+                    item(key = "hero") {
+                        // Pulse: active users as one glowing ring, lit for their share of all accounts.
+                        val total = summary.usersTotal ?: 0L
+                        PulseRingHero(
+                            value = summary.usersActive?.let { formatCount(it) } ?: "—",
+                            label = stringResource(R.string.stat_users),
+                            fraction = if (total > 0) (summary.usersActive ?: 0L).toFloat() / total else 0f,
+                            line = summary.usersDeactivated?.let { stringResource(R.string.stat_users_sub, formatCount(it), formatCount(total)) },
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        )
+                    }
                     item(key = "stats") {
                         Column(Modifier.padding(horizontal = Gutter, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                StatTile(
-                                    stringResource(R.string.stat_users),
-                                    summary.usersActive?.let { formatCount(it) } ?: "—",
-                                    Modifier.weight(1f),
-                                    sub = summary.usersDeactivated?.let { stringResource(R.string.stat_users_sub, formatCount(it), formatCount(summary.usersTotal ?: 0)) },
-                                )
                                 StatTile(
                                     stringResource(R.string.stat_rooms),
                                     summary.rooms?.let { formatCount(it) } ?: "—",
                                     Modifier.weight(1f),
                                 )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 StatTile(
                                     stringResource(R.string.stat_media),
                                     summary.mediaBytes?.let { formatBytes(context, it) } ?: "—",
