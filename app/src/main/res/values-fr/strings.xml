@@ -787,4 +787,7 @@
     <string name="backup_line_events_none">rien</string>
     <string name="backup_line_media">Limite des médias : %d GB</string>
     <string name="backup_line_nothing">Rien : le fichier ne contient aucun réglage connu de cette version.</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

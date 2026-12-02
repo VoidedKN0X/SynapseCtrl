@@ -2,6 +2,20 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.6.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+
+- **Colour from wallpaper.** A new switch in Settings, "Colour from wallpaper", lets SynapseCtrl use your wallpaper's colour (Material You) as its accent instead of its own, for the glow, switches, highlights and anything else in the accent colour. It's off by default; black, white and the rest of the look stay the same.
+
+### Changed
+
+- **No more boxes.** Lists, settings groups, cards and stat tiles no longer sit in grey boxes: everything is straight on the background, separated by spacing and thin lines, like AdCtrl.
+- **The big card at the top is no longer a coloured box.** Its big number and text now sit straight on the background in white (black in light mode), with the accent kept for highlights.
+- **A simpler header.** The top of each tab shows "SynapseCtrl" small and grey instead of the capitalised wordmark.
+
 ## v1.5.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

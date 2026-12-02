@@ -69,13 +69,13 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  */
 object CtrlColors {
     /** The one accent colour. */
-    val Accent = Color(0xFF2DD4BF)
+    val Accent get() = PulseAccent.fill(Color(0xFF2DD4BF))
     /** Text and icons on top of the accent, in both themes. */
     val OnAccent = Color(0xFF000000)
     /** The accent as text or icons on light backgrounds (#B48CFF is too pale on white). */
-    private val AccentInk = Color(0xFF0F766E)
+    private val AccentInk get() = PulseAccent.ink(Color(0xFF0F766E))
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         background = Color(0xFF000000),
         surface = Color(0xFF111215),
@@ -100,7 +100,7 @@ object CtrlColors {
         onErrorContainer = Color(0xFFFFC9C9),
     )
 
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
@@ -282,6 +282,8 @@ val Gutter = 20.dp
  */
 @Composable
 fun SynapseCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val palette = if (dark) CtrlColors.Dark else CtrlColors.Light
     CompositionLocalProvider(LocalCtrlColors provides palette) {
         MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, typography = AppTypography, shapes = AppShapes, content = content)

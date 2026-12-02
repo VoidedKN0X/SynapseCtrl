@@ -787,4 +787,7 @@
     <string name="backup_line_events_none">nichts</string>
     <string name="backup_line_media">Medienlimit: %d GB</string>
     <string name="backup_line_nothing">Nichts: Die Datei enthält keine Einstellungen, die diese Version kennt.</string>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>

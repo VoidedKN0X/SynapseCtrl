@@ -827,4 +827,7 @@
     <string name="backup_line_events_none">nothing</string>
     <string name="backup_line_media">Media limit: %d GB</string>
     <string name="backup_line_nothing">Nothing: the file has no settings this version knows.</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

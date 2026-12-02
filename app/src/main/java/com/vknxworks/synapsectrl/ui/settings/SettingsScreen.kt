@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.settings
 
+import com.vknxworks.synapsectrl.ui.theme.PulseAccent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -83,6 +84,14 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     val lockOn = c.vault.enabled
     val notify by c.notifySettings.settings.collectAsStateWithLifecycle()
+    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+        GroupSwitch(
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+            checked = PulseAccent.enabled,
+            onChange = { PulseAccent.set(it) },
+        )
+    }
     Group(
         stringResource(R.string.group_privacy),
         footer = stringResource(if (lockOn && notify.polling) R.string.app_lock_footer_background else R.string.app_lock_footer),

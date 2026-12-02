@@ -102,17 +102,7 @@ val ControlBorder: BorderStroke @Composable @ReadOnlyComposable get() = BorderSt
 /** "AD/CTRL": the app's wordmark, with the slash in the accent. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    val name = stringResource(R.string.app_name).removeSuffix("Ctrl").uppercase()
-    Text(
-        buildAnnotatedString {
-            append(name)
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        modifier = modifier,
-    )
+    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 /** A section label: JetBrains Mono, upper case, wide tracking, muted. */
@@ -135,11 +125,11 @@ fun CtrlCard(
     modifier: Modifier = Modifier,
     border: BorderStroke = CardBorder,
     color: Color = CtrlColors.Surface,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    contentPadding: PaddingValues = PaddingValues(vertical = 16.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(shape = CtrlShapes.Card, color = color, contentColor = CtrlColors.Text, border = border, modifier = modifier) {
+    Surface(shape = CtrlShapes.Card, color = color, contentColor = CtrlColors.Text, border = null, modifier = modifier) {
         Column(Modifier.padding(contentPadding), verticalArrangement = verticalArrangement, content = content)
     }
 }
@@ -147,8 +137,8 @@ fun CtrlCard(
 /** The hero card: the one most important thing on a screen, filled with the accent. */
 @Composable
 fun CtrlHeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CtrlShapes.Hero, color = CtrlColors.Accent, contentColor = CtrlColors.OnAccent, modifier = modifier) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+    Surface(shape = CtrlShapes.Hero, color = Color.Transparent, contentColor = CtrlColors.Text, modifier = modifier) {
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
 

@@ -787,4 +787,7 @@
     <string name="backup_line_events_none">niets</string>
     <string name="backup_line_media">Medialimiet: %d GB</string>
     <string name="backup_line_nothing">Niets: het bestand bevat geen instellingen die deze versie kent.</string>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>
