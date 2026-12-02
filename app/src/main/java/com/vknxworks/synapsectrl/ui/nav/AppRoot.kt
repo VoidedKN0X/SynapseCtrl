@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.nav
 
+import com.vknxworks.synapsectrl.ui.theme.pulseBackground
 import com.vknxworks.synapsectrl.ui.theme.PulseStatusBar
 import com.vknxworks.synapsectrl.ui.theme.pulseGlow
 import com.vknxworks.synapsectrl.ui.theme.LocalCtrlColors
@@ -92,7 +93,7 @@ import com.vknxworks.synapsectrl.ui.settings.YouScreen
 fun AppRoot() {
     val c = LocalContext.current.container
     val servers by c.sessions.servers.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         if (servers.isEmpty()) {
             // First start (or every server removed): setup fills the screen, no tabs.
             SetupScreen(onDone = {}, onCancel = null)
@@ -167,7 +168,7 @@ private fun MainScaffold() {
                 // Tablets, unfolded foldables and landscape: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
