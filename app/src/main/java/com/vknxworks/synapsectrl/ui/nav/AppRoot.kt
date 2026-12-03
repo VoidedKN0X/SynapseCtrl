@@ -1,4 +1,5 @@
 package com.vknxworks.synapsectrl.ui.nav
+import com.vknxworks.synapsectrl.ui.theme.islandSource
 
 import com.vknxworks.synapsectrl.ui.theme.pulseBackground
 import com.vknxworks.synapsectrl.ui.theme.PulseStatusBar
@@ -251,7 +252,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = OverviewRoute) {
+    NavHost(navController, startDestination = OverviewRoute, modifier = Modifier.islandSource()) {
         topDestinations.forEach { top ->
             when (top.route) {
                 OverviewRoute -> composable<OverviewRoute> { OverviewScreen() }

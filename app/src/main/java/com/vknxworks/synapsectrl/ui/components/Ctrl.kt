@@ -1,4 +1,10 @@
 package com.vknxworks.synapsectrl.ui.components
+import com.vknxworks.synapsectrl.ui.theme.IslandShapes
+import com.vknxworks.synapsectrl.ui.theme.islandToggle
+import com.vknxworks.synapsectrl.ui.theme.islandTrack
+import com.vknxworks.synapsectrl.ui.theme.islandBar
+import com.vknxworks.synapsectrl.ui.theme.islandInset
+import com.vknxworks.synapsectrl.ui.theme.glass
 
 import androidx.compose.ui.draw.shadow
 import com.vknxworks.synapsectrl.ui.theme.PulseColors
@@ -130,8 +136,8 @@ fun CtrlCard(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(shape = CtrlShapes.Card, color = color, contentColor = CtrlColors.Text, border = null, modifier = modifier) {
-        Column(Modifier.padding(contentPadding), verticalArrangement = verticalArrangement, content = content)
+    Surface(shape = IslandShapes.Island, color = if (color == CtrlColors.Surface) Color.Transparent else color, contentColor = CtrlColors.Text, border = null, modifier = modifier.then(if (color == CtrlColors.Surface || color == Color.Transparent) Modifier.glass() else Modifier)) {
+        Column(Modifier.padding(contentPadding).islandInset(contentPadding), verticalArrangement = verticalArrangement, content = content)
     }
 }
 
@@ -182,8 +188,8 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob, label = "switch-knob")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-x")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchOffKnob, label = "switch-knob")
+    val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-x")
     val toggle = if (onCheckedChange != null) {
         Modifier.toggleable(
             value = checked,
@@ -191,7 +197,7 @@ fun CtrlSwitch(
             role = Role.Switch,
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
-            onValueChange = onCheckedChange,
+            onValueChange = islandToggle(onCheckedChange),
         )
     } else {
         Modifier
@@ -202,7 +208,7 @@ fun CtrlSwitch(
                 .alpha(if (enabled) 1f else 0.4f)
                 .size(width = 52.dp, height = 32.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(track)
+                .islandTrack(checked, track)
                 .padding(4.dp),
         ) {
             Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))
@@ -499,7 +505,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar(shape)
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -522,14 +528,14 @@ fun CtrlBottomBar(
                         Modifier
                             .height(48.dp)
                             .clip(RoundedCornerShape(percent = 50))
-                            .background(PulseColors.Strong)
+                            .background(PulseColors.TabFill)
                             .then(select)
                             .padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(item.icon, null, Modifier.size(18.dp), tint = PulseColors.OnStrong)
+                        Icon(item.icon, null, Modifier.size(18.dp), tint = PulseColors.TabInk)
                         Spacer(Modifier.width(8.dp))
-                        Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.OnStrong, maxLines = 1)
+                        Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.TabInk, maxLines = 1)
                     }
                 } else {
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(percent = 50)).then(select), contentAlignment = Alignment.Center) {

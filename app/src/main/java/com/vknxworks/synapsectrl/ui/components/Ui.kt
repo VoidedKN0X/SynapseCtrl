@@ -1,4 +1,5 @@
 package com.vknxworks.synapsectrl.ui.components
+import com.vknxworks.synapsectrl.ui.theme.glass
 
 import com.vknxworks.synapsectrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -172,7 +173,7 @@ fun Group(
             shape = CtrlShapes.Card,
             color = Color.Transparent,
             border = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glass(),
         ) {
             // Rows draw a divider above themselves; the first one's is hidden.
             Column(Modifier.hideFirstDivider(), content = content)
