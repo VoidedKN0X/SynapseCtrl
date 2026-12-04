@@ -1,4 +1,6 @@
 package com.vknxworks.synapsectrl.ui.users
+import com.vknxworks.synapsectrl.ui.theme.EggKind
+import com.vknxworks.synapsectrl.ui.theme.rememberEgg
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -147,6 +149,12 @@ fun UserScreen(userId: String) {
     val readOnly = server?.readOnly != false
     val isMe = server?.userId == userId
     val actions = rememberScreenActions()
+    // Easter egg: open @neo and the screen briefly turns into the Matrix.
+    val matrixEgg = rememberEgg()
+    val wakeUp = stringResource(R.string.egg_neo)
+    LaunchedEffect(userId) {
+        if (userId.removePrefix("@").substringBefore(':').equals("neo", ignoreCase = true)) matrixEgg.fire(wakeUp, EggKind.Matrix)
+    }
 
     var info by remember { mutableStateOf<UserInfo?>(null) }
     var error by remember { mutableStateOf<ApiError?>(null) }

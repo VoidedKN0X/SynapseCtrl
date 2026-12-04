@@ -2,6 +2,16 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.11.0 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **A hidden easter egg.** Open the user @neo and the screen briefly turns into the Matrix.
+
+### Changed
+- **System fonts only.** The app no longer bundles its own fonts: numbers, IDs and other fixed-width text now use your phone's built-in monospace font, and everything else uses the system font as before. The app is a little smaller too.
+
 ## v1.10.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
