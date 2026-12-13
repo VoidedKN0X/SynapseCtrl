@@ -2,6 +2,11 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## Unreleased
+
+### Documentation
+- README: the Ctrl series table now lists DiagCtrl, the new offline phone test and report app. Docs only; the app itself is unchanged.
+
 ## v1.11.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
