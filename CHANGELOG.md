@@ -6,6 +6,7 @@ All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in
 
 ### Documentation
 - README: the Ctrl series table now lists DiagCtrl, the new offline phone test and report app. Docs only; the app itself is unchanged.
+- README: the Ctrl series table now lists AuthCtrl, the new offline two-factor authenticator (TOTP, HOTP, Steam, Yandex and mOTP codes in an encrypted vault, with Aegis-compatible backups). Docs only; the app itself is unchanged.
 
 ## v1.11.0 (2026-12-04)
 
