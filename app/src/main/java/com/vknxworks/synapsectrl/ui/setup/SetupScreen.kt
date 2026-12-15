@@ -1,4 +1,5 @@
 package com.vknxworks.synapsectrl.ui.setup
+import com.vknxworks.synapsectrl.ui.components.NoAutofill
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -283,6 +284,7 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                         CtrlFilterChip(signIn == SignIn.PASSWORD, { signIn = SignIn.PASSWORD; error = null }, { Text(stringResource(R.string.signin_password)) })
                         CtrlFilterChip(signIn == SignIn.TOKEN, { signIn = SignIn.TOKEN; error = null }, { Text(stringResource(R.string.signin_token)) })
                     }
+                    NoAutofill(enabled = signIn == SignIn.TOKEN) // A token isn't a login to save in a password manager.
                     if (signIn == SignIn.PASSWORD) {
                         CtrlTextField(
                             value = username,

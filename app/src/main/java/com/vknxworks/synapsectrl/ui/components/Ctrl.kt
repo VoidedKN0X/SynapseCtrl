@@ -1,4 +1,6 @@
 package com.vknxworks.synapsectrl.ui.components
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.vknxworks.synapsectrl.ui.theme.IslandShapes
 import com.vknxworks.synapsectrl.ui.theme.islandToggle
 import com.vknxworks.synapsectrl.ui.theme.islandTrack
@@ -499,7 +501,9 @@ fun CtrlBottomBar(
     val haptics = LocalHapticFeedback.current
     val shape = RoundedCornerShape(percent = 50)
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
-    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+    // The 20 dp gutters come from where the bar is placed (AppRoot), not again here: at large text they're room for
+    // the selected tab's label.
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -525,7 +529,9 @@ fun CtrlBottomBar(
                 )
                 if (selected) {
                     Row(
-                        Modifier
+                        // The selected tab's label gives way first (big fonts, display size, long translations): the
+                        // other tabs keep their 48 dp and are never squeezed out of the bar.
+                        Modifier.weight(1f, fill = false)
                             .height(48.dp)
                             .clip(RoundedCornerShape(percent = 50))
                             .background(PulseColors.TabFill)
@@ -534,8 +540,16 @@ fun CtrlBottomBar(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(item.icon, null, Modifier.size(18.dp), tint = PulseColors.TabInk)
-                        Spacer(Modifier.width(8.dp))
-                        Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.TabInk, maxLines = 1)
+                        // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for
+                        // TalkBack either way.
+                        var labelFits by remember(item.label) { mutableStateOf(true) }
+                        if (labelFits) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PulseColors.TabInk, maxLines = 1,
+                                softWrap = false, overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                            )
+                        }
                     }
                 } else {
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(percent = 50)).then(select), contentAlignment = Alignment.Center) {

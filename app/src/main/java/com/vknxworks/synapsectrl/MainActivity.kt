@@ -28,19 +28,29 @@ import com.vknxworks.synapsectrl.ui.nav.AppRoot
 import com.vknxworks.synapsectrl.ui.theme.SynapseCtrlTheme
 
 class MainActivity : ComponentActivity() {
+    private val handledIntents = HandledIntents()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        handledIntents.save(outState)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug builds only (QA on a phone with a password manager): no autofill pop-ups over the test's fields.
+        // Release builds keep the normal autofill behaviour.
+        if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         // Blank Recents card and no screenshots until the settings have been read; the switches below lift it.
         setRecentsScreenshotEnabled(false)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         // Edge to edge; the bar icons are set to match the theme below, once it is known.
         enableEdgeToEdge()
         val c = container
-        if (savedInstanceState == null) {
+        if (handledIntents.shouldTake(savedInstanceState, intent)) {
+            handledIntents.taken(intent)
             handleIntent(intent)
-            container.cleanUpRemovedWidget()
         }
+        if (savedInstanceState == null) container.cleanUpRemovedWidget()
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             // "Hide in screenshots": FLAG_SECURE (also blanks the Recents preview). Always on, whatever the
@@ -80,6 +90,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handledIntents.taken(intent)
         setIntent(intent)
         handleIntent(intent)
     }

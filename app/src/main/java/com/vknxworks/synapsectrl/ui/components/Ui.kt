@@ -1,4 +1,5 @@
 package com.vknxworks.synapsectrl.ui.components
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.synapsectrl.ui.theme.glass
 
 import com.vknxworks.synapsectrl.ui.theme.PulseColors
@@ -315,8 +316,17 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
+    // Scrolls when large text or a short window doesn't fit it all; inside a parent that already scrolls (unbounded
+    // height) it has no scrolling of its own: nested scrolling crashes.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    val minHeight = maxHeight
+    val scroll = if (constraints.hasBoundedHeight) {
+        Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = minHeight)
+    } else {
+        Modifier
+    }
     Column(
-        modifier.fillMaxSize().padding(horizontal = 32.dp),
+        Modifier.fillMaxWidth().then(scroll).padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -337,5 +347,6 @@ fun EmptyState(
             Spacer(Modifier.height(20.dp))
             action()
         }
+    }
     }
 }
