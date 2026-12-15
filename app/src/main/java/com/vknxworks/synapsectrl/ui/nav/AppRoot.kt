@@ -235,7 +235,7 @@ private fun PhoneLayout(
                     .fillMaxWidth()
                     .onSizeChanged { overlayHeight = with(density) { it.height.toDp() } }
                     .navigationBarsPadding()
-                    .padding(bottom = 28.dp),
+                    .padding(bottom = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 AnimatedVisibility(

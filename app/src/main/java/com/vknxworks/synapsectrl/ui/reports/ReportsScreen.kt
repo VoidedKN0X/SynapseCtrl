@@ -98,7 +98,7 @@ fun ReportsScreen() {
                 }
             }
         }
-        SnackbarHost(actions.snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+        SnackbarHost(actions.snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
     }
 }
 
