@@ -111,7 +111,7 @@ val ControlBorder: BorderStroke @Composable @ReadOnlyComposable get() = BorderSt
 /** "AD/CTRL": the app's wordmark, with the slash in the accent. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** A section label: JetBrains Mono, upper case, wide tracking, muted. */

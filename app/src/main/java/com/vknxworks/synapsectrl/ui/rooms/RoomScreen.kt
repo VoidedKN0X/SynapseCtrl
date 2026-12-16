@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.synapsectrl.R
@@ -163,7 +164,7 @@ fun RoomScreen(roomId: String) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(r.label, style = MaterialTheme.typography.headlineSmall)
                             Text(r.roomId, style = CtrlType.Data, color = CtrlColors.Muted)
-                            r.topic?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 3) }
+                            r.topic?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                         }
                     }
                     if (i.block?.block == true) {
