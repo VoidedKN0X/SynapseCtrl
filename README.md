@@ -8,6 +8,15 @@ SynapseCtrl is an Android admin app for [Synapse](https://github.com/element-hq/
 
 Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-overview.png" width="200" alt="Overview">
+<img src=".github/assets/screenshots/2-users.png" width="200" alt="Users">
+<img src=".github/assets/screenshots/3-rooms.png" width="200" alt="Rooms">
+<img src=".github/assets/screenshots/4-media.png" width="200" alt="Media">
+</p>
+
 ## Features
 
 - **Overview:** Synapse version, active and deactivated users, rooms, local media size and open event reports, an attention list (failing health checks, new reports, servers failing over federation, media over your limit, database updates running) and **health checks**: Synapse reachable, client and server discovery (`/.well-known/matrix/client` and `/server`), federation (version and signing keys where other servers connect) **large requests** (a 300 kB test request through your public address, to catch a reverse proxy that rejects uploads while small requests still work) and **calls** (the MatrixRTC service in client discovery answers, and so does LiveKit itself next to it). No outside tester service is used.
