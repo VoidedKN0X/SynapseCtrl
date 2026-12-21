@@ -93,7 +93,7 @@ What SynapseCtrl stores and sends is explained under [Privacy](#privacy).
 ## Getting started
 
 1. Open SynapseCtrl and enter the address where Synapse answers, like `https://chat.example.org`, or its LAN address like `http://192.168.1.20:8008` (see [Keep the admin API off the internet](#keep-the-admin-api-off-the-internet)). Without `http://`, SynapseCtrl uses HTTPS. SynapseCtrl only ever connects to this exact address; there's no second or fallback address.
-2. Sign in with an admin account: its username (`axel` or `@axel:example.org`) and password, or paste an access token.
+2. Sign in with an admin account: its username (`alice` or `@alice:example.org`) and password, or paste an access token.
    - With a password, SynapseCtrl logs in once and gets its own access token and device, **SynapseCtrl (Android)**. The password is never stored.
    - A pasted token is logged out when you remove the server from SynapseCtrl, so don't paste the token your chat app uses.
 3. If Synapse uses a self-signed certificate, compare the fingerprint SynapseCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
@@ -106,7 +106,7 @@ Your servers, **Settings** and **About** are on the **You** page: tap your profi
 SynapseCtrl only works with an account that is a Synapse **server admin**. On the server (for example in the Synapse container), either:
 
 - **Create a new admin user:** `register_new_matrix_user -c /etc/matrix-synapse/homeserver.yaml --admin http://localhost:8008` (use the path to your `homeserver.yaml`; it needs `registration_shared_secret` set in it), or
-- **Make an existing user admin** in Synapse's database: `UPDATE users SET admin = 1 WHERE name = '@axel:example.org';` (with `sqlite3` or `psql`, whichever database Synapse uses), or from another admin account with the admin API.
+- **Make an existing user admin** in Synapse's database: `UPDATE users SET admin = 1 WHERE name = '@alice:example.org';` (with `sqlite3` or `psql`, whichever database Synapse uses), or from another admin account with the admin API.
 
 A separate admin account for SynapseCtrl, rather than your everyday chat account, keeps admin rights off the account you chat with.
 
