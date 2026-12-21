@@ -55,17 +55,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/SynapseCtrl` in Obtainium by hand.
 
-## Getting started
-
-1. Open SynapseCtrl and enter the address where Synapse answers, like `https://chat.example.org`, or its LAN address like `http://192.168.1.20:8008` (see [Keep the admin API off the internet](#keep-the-admin-api-off-the-internet)). Without `http://`, SynapseCtrl uses HTTPS. SynapseCtrl only ever connects to this exact address; there's no second or fallback address.
-2. Sign in with an admin account: its username (`axel` or `@axel:example.org`) and password, or paste an access token.
-   - With a password, SynapseCtrl logs in once and gets its own access token and device, **SynapseCtrl (Android)**. The password is never stored.
-   - A pasted token is logged out when you remove the server from SynapseCtrl, so don't paste the token your chat app uses.
-3. If Synapse uses a self-signed certificate, compare the fingerprint SynapseCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
-4. SynapseCtrl checks that the account is a server admin and shows the Synapse version. Choose whether to use **read-only mode**, and tap **Continue**.
-
-Your servers, **Settings** and **About** are on the **You** page: tap your profile picture at the top right of any tab. **Remove server** logs SynapseCtrl's access token out on the server first, so it stops working there too.
-
 ## Is it safe to install?
 
 - **Open source.** All of SynapseCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -101,6 +90,17 @@ That's the full list. SynapseCtrl has no access to your files, contacts, locatio
 
 What SynapseCtrl stores and sends is explained under [Privacy](#privacy).
 
+## Getting started
+
+1. Open SynapseCtrl and enter the address where Synapse answers, like `https://chat.example.org`, or its LAN address like `http://192.168.1.20:8008` (see [Keep the admin API off the internet](#keep-the-admin-api-off-the-internet)). Without `http://`, SynapseCtrl uses HTTPS. SynapseCtrl only ever connects to this exact address; there's no second or fallback address.
+2. Sign in with an admin account: its username (`axel` or `@axel:example.org`) and password, or paste an access token.
+   - With a password, SynapseCtrl logs in once and gets its own access token and device, **SynapseCtrl (Android)**. The password is never stored.
+   - A pasted token is logged out when you remove the server from SynapseCtrl, so don't paste the token your chat app uses.
+3. If Synapse uses a self-signed certificate, compare the fingerprint SynapseCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
+4. SynapseCtrl checks that the account is a server admin and shows the Synapse version. Choose whether to use **read-only mode**, and tap **Continue**.
+
+Your servers, **Settings** and **About** are on the **You** page: tap your profile picture at the top right of any tab. **Remove server** logs SynapseCtrl's access token out on the server first, so it stops working there too.
+
 ## Create an admin account
 
 SynapseCtrl only works with an account that is a Synapse **server admin**. On the server (for example in the Synapse container), either:
@@ -129,21 +129,6 @@ If SynapseCtrl says the server answers but not on `/_synapse/admin`, it's talkin
 ## Matrix Authentication Service (MAS)
 
 If your Synapse uses [Matrix Authentication Service](https://github.com/element-hq/matrix-authentication-service) for logins, it doesn't offer password login, and SynapseCtrl says so. Paste an access token that has admin rights instead. With MAS, such a token can be made with `mas-cli manage issue-compatibility-token <username> --yes-i-want-to-grant-synapse-admin-privileges`. With MAS, MAS manages some account actions (like passwords and creating accounts) itself, so Synapse may refuse them from the admin API; SynapseCtrl then shows Synapse's error. SynapseCtrl doesn't talk to MAS's own admin API.
-
-## App lock
-
-Turn it on: tap your profile picture › **Settings › Privacy and security › App lock**. It's off until you turn it on.
-
-- **Its own app PIN** of at least 6 digits, separate from your phone's screen lock. Very obvious PINs such as 111111 or 123456 are refused.
-- **Unlock with fingerprint** (optional) only accepts strong biometrics, checked by the phone's secure hardware. The PIN is still needed after the phone restarts and at least every 72 hours.
-- **Your admin access tokens are encrypted with the PIN while SynapseCtrl is locked.** The key only exists in memory while the app is unlocked, and nothing is sent to your servers until you unlock. The PIN itself is never stored.
-- **Wrong PINs:** after 5 tries you wait 30 seconds, doubling up to 15 minutes.
-- **Lock again:** as soon as you leave the app (the default), after 1, 5 or 15 minutes or 1 hour away, or only when the app restarts.
-- **Forgot your PIN?** It can't be recovered, because it encrypts your tokens. The lock screen offers to remove your servers so you can add them again. The old tokens stay valid on the server until you log them out there. If your phone has a screen lock (PIN, pattern, password or a strong fingerprint), you confirm the reset with it first, so someone holding your unlocked phone can't simply reset SynapseCtrl's lock; a phone without a screen lock asks only for the confirmation, as before.
-- **Confirm changes** (optional) asks for your fingerprint or app PIN before anything that changes a server. One confirmation covers the next minute.
-- **Background checks** for notifications have to reach your servers while SynapseCtrl is locked. While they're on, your tokens are only encrypted with the Android Keystore, as without the app lock.
-
-**Hide in screenshots** and **Hide in recent apps** (in the same section, both off by default): the first keeps SynapseCtrl out of screenshots and screen recordings, the second shows a blank card in the recent-apps view. Server setup, the lock screen, the PIN screens, creating a user, resetting a password, the Invites page and your ntfy push address are always kept out of screenshots.
 
 ## Using SynapseCtrl safely
 
@@ -178,12 +163,31 @@ Android runs background checks at most every 15 minutes, often later. With [ntfy
 
 On ColorOS and other phones that close background apps, allow SynapseCtrl and ntfy to run in the background (the Battery rows on the same page open the right settings).
 
+## App lock
+
+Turn it on: tap your profile picture › **Settings › Privacy and security › App lock**. It's off until you turn it on.
+
+- **Its own app PIN** of at least 6 digits, separate from your phone's screen lock. Very obvious PINs such as 111111 or 123456 are refused.
+- **Unlock with fingerprint** (optional) only accepts strong biometrics, checked by the phone's secure hardware. The PIN is still needed after the phone restarts and at least every 72 hours.
+- **Your admin access tokens are encrypted with the PIN while SynapseCtrl is locked.** The key only exists in memory while the app is unlocked, and nothing is sent to your servers until you unlock. The PIN itself is never stored.
+- **Wrong PINs:** after 5 tries you wait 30 seconds, doubling up to 15 minutes.
+- **Lock again:** as soon as you leave the app (the default), after 1, 5 or 15 minutes or 1 hour away, or only when the app restarts.
+- **Forgot your PIN?** It can't be recovered, because it encrypts your tokens. The lock screen offers to remove your servers so you can add them again. The old tokens stay valid on the server until you log them out there. If your phone has a screen lock (PIN, pattern, password or a strong fingerprint), you confirm the reset with it first, so someone holding your unlocked phone can't simply reset SynapseCtrl's lock; a phone without a screen lock asks only for the confirmation, as before.
+- **Confirm changes** (optional) asks for your fingerprint or app PIN before anything that changes a server. One confirmation covers the next minute.
+- **Background checks** for notifications have to reach your servers while SynapseCtrl is locked. While they're on, your tokens are only encrypted with the Android Keystore, as without the app lock.
+
+**Hide in screenshots** and **Hide in recent apps** (in the same section, both off by default): the first keeps SynapseCtrl out of screenshots and screen recordings, the second shows a blank card in the recent-apps view. Server setup, the lock screen, the PIN screens, creating a user, resetting a password, the Invites page and your ntfy push address are always kept out of screenshots.
+
 ## Privacy
 
 **Telemetry-free.** SynapseCtrl has no analytics, crash reporting, usage stats or tracking of any kind. It only talks to the Synapse servers you add, and refuses to connect anywhere else. The health checks also read your server's public discovery endpoints (on your server name and the hosts its `.well-known` files name), over HTTPS, without your token, and send one 300 kB test request there that Synapse refuses, so nothing changes. With push turned on, the ntfy app on your phone delivers wake-up calls to SynapseCtrl; SynapseCtrl itself never connects to your ntfy server. See [PRIVACY.md](PRIVACY.md).
 
 - **Links:** the Support, Report a bug, Source code and Licence rows in About open github.com or gnu.org in your browser, and **Install ntfy** on the Notifications page (shown when ntfy is missing) opens ntfy's page on f-droid.org. The app itself never contacts these sites.
 - **Google-free:** no Google Play services, Firebase or other Google code, and nothing is sent to Google.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/SynapseCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How SynapseCtrl is made
 
