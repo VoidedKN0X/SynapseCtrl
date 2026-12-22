@@ -67,6 +67,8 @@ import com.vknxworks.synapsectrl.ui.components.topDivider
 import com.vknxworks.synapsectrl.ui.nav.CreateUserRoute
 import com.vknxworks.synapsectrl.ui.nav.InvitesRoute
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
+import com.vknxworks.synapsectrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.synapsectrl.ui.nav.UsersRoute
 import com.vknxworks.synapsectrl.ui.nav.UserRoute
 import com.vknxworks.synapsectrl.ui.theme.CtrlColors
 import com.vknxworks.synapsectrl.ui.theme.CtrlType
@@ -192,7 +194,9 @@ fun UsersScreen() {
                 onRefresh = { reload++ },
                 modifier = Modifier.weight(1f),
             ) {
-                LazyColumn(Modifier.fillMaxSize()) {
+                val list = androidx.compose.foundation.lazy.rememberLazyListState()
+                ScrollToTopOnReselect(UsersRoute, list)
+                LazyColumn(Modifier.fillMaxSize(), state = list) {
                     val err = error
                     // The search only looks at user IDs and display names; an e-mail address is looked up on its own.
                     val email = ThreepidInput.email(query)

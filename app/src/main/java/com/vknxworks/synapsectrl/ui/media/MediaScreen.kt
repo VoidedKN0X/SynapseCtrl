@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -62,6 +64,8 @@ import com.vknxworks.synapsectrl.ui.components.GroupSwitch
 import com.vknxworks.synapsectrl.ui.components.TabTitle
 import com.vknxworks.synapsectrl.ui.components.formatCount
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
+import com.vknxworks.synapsectrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.synapsectrl.ui.nav.MediaRoute
 import com.vknxworks.synapsectrl.ui.nav.UserMediaRoute
 import com.vknxworks.synapsectrl.ui.theme.Gutter
 
@@ -155,7 +159,9 @@ fun MediaScreen() {
             TabTitle(stringResource(R.string.tab_media))
             ConnectionBanner()
             PullToRefreshBox(isRefreshing = loading && stats != null, onRefresh = { reload++ }, modifier = Modifier.weight(1f)) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                val page = rememberScrollState()
+                ScrollToTopOnReselect(MediaRoute, page)
+                Column(Modifier.fillMaxSize().verticalScroll(page)) {
                     val s = stats
                     val err = error
                     when {
@@ -164,9 +170,9 @@ fun MediaScreen() {
                         else -> {
                             val bytes = s.users.sumOf { it.mediaLength }
                             val count = s.users.sumOf { it.mediaCount }
-                            Row(Modifier.padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                StatTile(stringResource(R.string.stat_media), formatBytes(context, bytes), Modifier.weight(1f), sub = stringResource(R.string.stat_media_sub, formatCount(count)))
-                                StatTile(stringResource(R.string.media_users), formatCount(s.total), Modifier.weight(1f), sub = stringResource(R.string.media_users_sub))
+                            Row(Modifier.padding(horizontal = Gutter, vertical = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                StatTile(stringResource(R.string.stat_media), formatBytes(context, bytes), Modifier.weight(1f).fillMaxHeight(), sub = stringResource(R.string.stat_media_sub, formatCount(count)))
+                                StatTile(stringResource(R.string.media_users), formatCount(s.total), Modifier.weight(1f).fillMaxHeight(), sub = stringResource(R.string.media_users_sub))
                             }
                             if (s.nextToken != null) {
                                 Text(stringResource(R.string.media_top_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Gutter))

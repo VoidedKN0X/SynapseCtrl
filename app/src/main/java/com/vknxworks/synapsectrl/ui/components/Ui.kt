@@ -223,7 +223,9 @@ fun GroupRow(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                    // A row that only shows something (a room's access rules, its details) shows all of it: there is no
+                    // other place to read it. A row that opens something keeps to a short description.
+                    maxLines = if (onClick == null) Int.MAX_VALUE else 6,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

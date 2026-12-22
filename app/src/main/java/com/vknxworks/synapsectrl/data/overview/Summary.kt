@@ -33,6 +33,8 @@ data class Summary(
     val failingDestinations: List<String> = emptyList(),
     val background: BackgroundUpdates? = null,
     val health: List<HealthCheck> = emptyList(),
+    /** The health checks are still running: [health] holds the previous results (or nothing) until they are in. */
+    val healthPending: Boolean = false,
     val loadedAt: Long = System.currentTimeMillis(),
 ) {
     val failingHealth: List<HealthCheck> get() = health.filter { it.state == HealthState.FAIL }
@@ -172,6 +174,11 @@ suspend fun loadSummary(client: SynapseClient, health: HealthChecker?, includeMe
         health = checks.await(),
     )
 }
+
+/** The health checks for a server whose status is known; empty when they can't be run. */
+suspend fun loadHealth(client: SynapseClient, health: HealthChecker, status: com.vknxworks.synapsectrl.data.api.ServerStatus, force: Boolean): List<HealthCheck> =
+    if (status.serverName.isBlank()) emptyList()
+    else runCatching { health.check(status.serverName, synapseOk = true, synapseDetail = client.server.displayUrl, forceLarge = force) }.getOrDefault(emptyList())
 
 /** True for errors that mean the server (or admin access) can't be used at all right now. */
 fun ApiError.isConnectionWide(): Boolean = this is ApiError.Unreachable || this is ApiError.Unauthorized || this is ApiError.NotAdmin ||

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -68,6 +69,8 @@ import com.vknxworks.synapsectrl.ui.components.formatCount
 import com.vknxworks.synapsectrl.ui.nav.FederationRoute
 import com.vknxworks.synapsectrl.ui.nav.InvitesRoute
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
+import com.vknxworks.synapsectrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.synapsectrl.ui.nav.OverviewRoute
 import com.vknxworks.synapsectrl.ui.nav.MediaRoute
 import com.vknxworks.synapsectrl.ui.nav.ReportsRoute
 import com.vknxworks.synapsectrl.ui.nav.ServerNoticeRoute
@@ -76,6 +79,18 @@ import com.vknxworks.synapsectrl.ui.theme.CtrlType
 import com.vknxworks.synapsectrl.ui.theme.Gutter
 import com.vknxworks.synapsectrl.ui.theme.Health
 import kotlinx.coroutines.launch
+
+/** Stat tiles side by side at equal height, or under each other when [stacked]. Each tile takes the modifier it is handed. */
+@Composable
+private fun StatTiles(stacked: Boolean, tiles: @Composable (Modifier) -> Unit) {
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { tiles(Modifier.fillMaxWidth()) }
+    } else {
+        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            tiles(Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
 
 /**
  * The only summary screen: the server, its numbers, what needs attention and the health checks.
@@ -109,7 +124,9 @@ fun OverviewScreen() {
             onRefresh = { scope.launch { c.overview.refresh(force = true) } },
             modifier = Modifier.weight(1f),
         ) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp)) {
+            val list = androidx.compose.foundation.lazy.rememberLazyListState()
+            ScrollToTopOnReselect(OverviewRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 4.dp)) {
                 if (summary == null) {
                     item(key = "loading") {
                         val err = state?.error
@@ -129,16 +146,19 @@ fun OverviewScreen() {
                     }
                     item(key = "stats") {
                         Column(Modifier.padding(horizontal = Gutter, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // At large text three tiles side by side break their words in the middle ("Ereignismeld-ungen"):
+                            // they go under each other then, each as wide as the page.
+                            val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+                            StatTiles(stacked) { tile ->
                                 StatTile(
                                     stringResource(R.string.stat_rooms),
                                     summary.rooms?.let { formatCount(it) } ?: "—",
-                                    Modifier.weight(1f),
+                                    tile,
                                 )
                                 StatTile(
                                     stringResource(R.string.stat_media),
                                     summary.mediaBytes?.let { formatBytes(context, it) } ?: "—",
-                                    Modifier.weight(1f),
+                                    tile,
                                     sub = summary.mediaCount?.let {
                                         stringResource(if (summary.mediaPartial) R.string.stat_media_sub_partial else R.string.stat_media_sub, formatCount(it))
                                     },
@@ -146,7 +166,7 @@ fun OverviewScreen() {
                                 StatTile(
                                     stringResource(R.string.stat_reports),
                                     summary.reportsTotal?.let { formatCount(it) } ?: "—",
-                                    Modifier.weight(1f),
+                                    tile,
                                     sub = stringResource(R.string.stat_reports_sub),
                                 )
                             }
@@ -163,7 +183,9 @@ fun OverviewScreen() {
                     item(key = "health") {
                         Group(stringResource(R.string.group_health), footer = stringResource(R.string.health_footer)) {
                             summary.health.forEach { HealthRow(it) }
-                            if (summary.health.isEmpty()) GroupRow(stringResource(R.string.health_unavailable), icon = Icons.Outlined.Info)
+                            if (summary.health.isEmpty()) {
+                                GroupRow(stringResource(if (summary.healthPending) R.string.health_checking else R.string.health_unavailable), icon = Icons.Outlined.Info)
+                            }
                         }
                     }
                 }

@@ -1,5 +1,20 @@
 package com.vknxworks.synapsectrl.ui.invites
 
+import com.vknxworks.synapsectrl.ui.theme.CtrlType
+import com.vknxworks.synapsectrl.data.qr.InviteQr
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -110,6 +125,7 @@ fun InvitesScreen(createOnOpen: Boolean = false) {
     // discovery (chat.example.org) when the Overview found one.
     val homeserverHost = server?.id?.let { states[it] }?.summary?.health
         ?.firstOrNull { it.id == HealthId.WELL_KNOWN_CLIENT }?.detail?.toHttpUrlOrNull()?.host
+    var qrFor by remember { mutableStateOf<RegistrationToken?>(null) }
     fun share(t: RegistrationToken) {
         val s = server ?: return
         val text = inviteMessage(context, s.serverName.ifBlank { s.host }, homeserverHost, t)
@@ -146,11 +162,11 @@ fun InvitesScreen(createOnOpen: Boolean = false) {
                         }
                         Group(stringResource(R.string.group_valid_tokens), footer = stringResource(R.string.tokens_footer)) {
                             if (valid.isEmpty()) GroupRow(stringResource(R.string.no_tokens), icon = Icons.Outlined.VpnKeyOff)
-                            valid.forEach { t -> TokenRow(t, readOnly, onShare = { share(t) }, onEdit = { pending = Pending.Edit(t) }) }
+                            valid.forEach { t -> TokenRow(t, readOnly, onShare = { share(t) }, onQr = { qrFor = t }, onEdit = { pending = Pending.Edit(t) }) }
                         }
                         if (used.isNotEmpty()) {
                             Group(stringResource(R.string.group_used_tokens)) {
-                                used.forEach { t -> TokenRow(t, readOnly, onShare = null, onEdit = { pending = Pending.Edit(t) }) }
+                                used.forEach { t -> TokenRow(t, readOnly, onShare = null, onQr = null, onEdit = { pending = Pending.Edit(t) }) }
                             }
                         }
                     }
@@ -161,6 +177,10 @@ fun InvitesScreen(createOnOpen: Boolean = false) {
     }
 
     val client = active?.client ?: return
+    qrFor?.let { t ->
+        val s = server
+        if (s != null) InviteQrDialog(s.serverName.ifBlank { s.host }, homeserverHost, t) { qrFor = null }
+    }
     when (val p = pending) {
         null -> Unit
         Pending.Create -> TokenDialog(
@@ -196,7 +216,7 @@ fun InvitesScreen(createOnOpen: Boolean = false) {
 }
 
 @Composable
-private fun TokenRow(t: RegistrationToken, readOnly: Boolean, onShare: (() -> Unit)?, onEdit: () -> Unit) {
+private fun TokenRow(t: RegistrationToken, readOnly: Boolean, onShare: (() -> Unit)?, onQr: (() -> Unit)?, onEdit: () -> Unit) {
     val context = LocalContext.current
     val uses = when (val left = t.remaining) {
         null -> stringResource(R.string.token_unlimited, t.completed)
@@ -213,7 +233,12 @@ private fun TokenRow(t: RegistrationToken, readOnly: Boolean, onShare: (() -> Un
         iconTint = if (onShare != null) Health.ok else CtrlColors.Muted,
         onClick = if (!readOnly) onEdit else null,
         trailing = if (onShare != null) {
-            { CtrlSquareButton(Icons.Outlined.Share, stringResource(R.string.share_invite), onClick = onShare) }
+            {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (onQr != null) CtrlSquareButton(Icons.Outlined.QrCode2, stringResource(R.string.invite_qr), onClick = onQr)
+                    CtrlSquareButton(Icons.Outlined.Share, stringResource(R.string.share_invite), onClick = onShare)
+                }
+            }
         } else {
             null
         },
@@ -294,6 +319,42 @@ private fun TokenDialog(
             ) { Text(stringResource(if (existing == null) R.string.create_and_share else R.string.save)) }
         },
         dismissButton = { CtrlTextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** The invite as a QR code, for someone standing next to you. */
+@Composable
+private fun InviteQrDialog(serverName: String, homeserverHost: String?, t: RegistrationToken, onDismiss: () -> Unit) {
+    val qr = remember(serverName, homeserverHost, t.token) { InviteQr.code(serverName, homeserverHost, t.token) }
+    val description = stringResource(R.string.invite_qr_description, serverName)
+    CtrlAlertDialog(
+        onDismissRequest = onDismiss,
+        // The token lets anyone make an account: kept out of screenshots and Recents like the rest of this page.
+        secure = true,
+        title = { Text(stringResource(R.string.invite_qr)) },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (qr != null) {
+                    Box(
+                        Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color.White)
+                            .semantics { contentDescription = description },
+                    ) {
+                        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp)) {
+                            val quiet = 4
+                            val cell = size.minDimension / (qr.size + quiet * 2)
+                            for (y in 0 until qr.size) for (x in 0 until qr.size) {
+                                // A hair larger than the cell, so no seams show between neighbouring modules.
+                                if (qr.dark(x, y)) drawRect(Color.Black, Offset((x + quiet) * cell, (y + quiet) * cell), Size(cell + 0.5f, cell + 0.5f))
+                            }
+                        }
+                    }
+                }
+                Text(serverName, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(t.token, style = CtrlType.Data, color = CtrlColors.AccentText, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.invite_qr_body), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, textAlign = TextAlign.Center)
+            }
+        },
+        confirmButton = { CtrlTextButton(onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
 

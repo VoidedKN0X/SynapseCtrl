@@ -44,6 +44,7 @@ import com.vknxworks.synapsectrl.ui.components.GroupSwitch
 import com.vknxworks.synapsectrl.ui.components.PillButton
 import com.vknxworks.synapsectrl.ui.components.ScreenTopBar
 import com.vknxworks.synapsectrl.ui.components.SecureScreen
+import com.vknxworks.synapsectrl.ui.components.copySecret
 import com.vknxworks.synapsectrl.ui.components.copySensitive
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
 import com.vknxworks.synapsectrl.ui.nav.UserRoute
@@ -124,7 +125,7 @@ fun CreateUserScreen() {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CtrlTextButton(onClick = { password = strongPassword() }) { Text(stringResource(R.string.generate)) }
                         CtrlTextButton(onClick = {
-                            copySensitive(context, userId, password)
+                            copySecret(context, userId, password)
                             actions.say(context.getString(R.string.copied))
                         }) { Text(stringResource(R.string.copy)) }
                     }

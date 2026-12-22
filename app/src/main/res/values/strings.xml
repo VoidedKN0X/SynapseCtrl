@@ -25,6 +25,7 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_black">Pure black</string>
+    <string name="close">Close</string>
     <string name="cancel">Cancel</string>
     <string name="retry">Retry</string>
     <string name="remove">Remove</string>
@@ -410,6 +411,7 @@
     <string name="att_media">Local media at %1$s</string>
     <string name="att_media_detail">Over your limit of %1$s (set it in Notifications)</string>
     <string name="att_background">Database updates running</string>
+    <string name="health_checking">Checking…</string>
     <string name="group_health">Health checks</string>
     <string name="health_footer">Checked from your phone against your server\'s public addresses, without any outside tester. The large-request test sends about 300 kB without signing in, which Synapse refuses, so nothing changes on your server; it\'s repeated every 3 hours at most (every 30 minutes while it fails). Pull down to check everything again now.</string>
     <string name="health_unavailable">Health checks couldn\'t run</string>
@@ -495,6 +497,27 @@
     <string name="filter_public">Public</string>
     <string name="filter_empty">Empty</string>
     <string name="filter_large">Large</string>
+    <string name="filter_database">Database</string>
+    <string name="rooms_database_note">The ten rooms that take the most space in the server\'s database, biggest first. The sizes are Synapse\'s estimates.</string>
+    <string name="room_database_size">About %1$s in the database</string>
+    <string name="room_extremities">Loose ends</string>
+    <plurals name="room_extremities_count">
+        <item quantity="one">%1$d loose end (forward extremity)</item>
+        <item quantity="other">%1$d loose ends (forward extremities)</item>
+    </plurals>
+    <string name="room_extremities_fine">That\'s normal.</string>
+    <string name="room_extremities_many">Many loose ends make every new message in this room slow for the server. Clearing them is the usual fix.</string>
+    <string name="clear_extremities">Clear loose ends</string>
+    <string name="clear_extremities_subtitle">Fixes a room that has become slow; nothing in the room is deleted</string>
+    <string name="clear_extremities_body">Synapse removes this room\'s loose ends (forward extremities) except the newest and adds a small marker event so the room carries on from there. Messages and members stay. If the room has many again soon, a server in the room is misbehaving.</string>
+    <string name="clear_extremities_confirm">Clear</string>
+    <plurals name="done_extremities_cleared">
+        <item quantity="one">Cleared %1$d loose end</item>
+        <item quantity="other">Cleared %1$d loose ends</item>
+    </plurals>
+    <string name="invite_qr">Show as QR code</string>
+    <string name="invite_qr_body">Let the new user scan this with their camera: it shows your server and the registration token. Anyone who sees the code can make an account while the invite is valid.</string>
+    <string name="invite_qr_description">QR code with the invite for %1$s</string>
     <string name="rooms_empty">No rooms here</string>
     <string name="rooms_empty_body">No room matches this search and filter.</string>
     <string name="rooms_count">%1$d rooms</string>

@@ -56,14 +56,22 @@ import com.vknxworks.synapsectrl.ui.components.EmptyState
 import com.vknxworks.synapsectrl.ui.components.TabTitle
 import com.vknxworks.synapsectrl.ui.components.topDivider
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
+import com.vknxworks.synapsectrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.synapsectrl.ui.nav.RoomsRoute
 import com.vknxworks.synapsectrl.ui.nav.RoomRoute
 import com.vknxworks.synapsectrl.ui.theme.CtrlColors
 import com.vknxworks.synapsectrl.ui.theme.CtrlType
 import com.vknxworks.synapsectrl.ui.theme.Gutter
+import com.vknxworks.synapsectrl.data.admin.databaseRooms
+import com.vknxworks.synapsectrl.data.admin.room
+import com.vknxworks.synapsectrl.ui.common.formatBytes
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class RoomFilter { ALL, PUBLIC, EMPTY, LARGE }
+enum class RoomFilter { ALL, PUBLIC, EMPTY, LARGE, DATABASE }
 
 /** Rooms with at least this many members count as large. */
 private const val LARGE_ROOM = 25L
@@ -83,6 +91,8 @@ fun RoomsScreen() {
     val rooms = remember { mutableStateListOf<AdminRoom>() }
     var next by remember { mutableStateOf<String?>(null) }
     var total by remember { mutableStateOf(0L) }
+    // Database filter: each listed room's estimated size in the database.
+    var sizes by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<ApiError?>(null) }
     var reload by remember { mutableStateOf(0) }
@@ -91,6 +101,21 @@ fun RoomsScreen() {
         val client = active?.client ?: return
         loading = true
         try {
+            if (filter == RoomFilter.DATABASE) {
+                // Synapse names only the room IDs and sizes: the rooms themselves are looked up beside each other.
+                val biggest = client.databaseRooms()
+                val found = coroutineScope {
+                    biggest.map { d -> async { runCatching { client.room(d.roomId) }.getOrNull() ?: AdminRoom(roomId = d.roomId) } }.awaitAll()
+                }
+                val q = query.trim()
+                rooms.clear()
+                rooms += found.filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) || it.roomId.contains(q, ignoreCase = true) }
+                sizes = biggest.associate { it.roomId to it.estimatedSize }
+                next = null
+                total = rooms.size.toLong()
+                error = null
+                return
+            }
             val page = client.rooms(
                 from = from,
                 limit = 50,
@@ -131,14 +156,20 @@ fun RoomsScreen() {
                         RoomFilter.PUBLIC to stringResource(R.string.filter_public),
                         RoomFilter.EMPTY to stringResource(R.string.filter_empty),
                         RoomFilter.LARGE to stringResource(R.string.filter_large),
+                        RoomFilter.DATABASE to stringResource(R.string.filter_database),
                     ),
                     filter,
                 ) { filter = it }
             }
-            CtrlSquareButton(Icons.Outlined.Sort, stringResource(R.string.sort), onClick = { sortOpen = true }, modifier = Modifier.padding(end = Gutter))
+            // The database list has one order: biggest first.
+            if (filter != RoomFilter.DATABASE) {
+                CtrlSquareButton(Icons.Outlined.Sort, stringResource(R.string.sort), onClick = { sortOpen = true }, modifier = Modifier.padding(end = Gutter))
+            }
         }
         PullToRefreshBox(isRefreshing = loading && rooms.isNotEmpty(), onRefresh = { reload++ }, modifier = Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize()) {
+            val list = androidx.compose.foundation.lazy.rememberLazyListState()
+            ScrollToTopOnReselect(RoomsRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list) {
                 val err = error
                 when {
                     rooms.isEmpty() && err != null -> item { ErrorBlock(err) { reload++ } }
@@ -147,8 +178,17 @@ fun RoomsScreen() {
                         EmptyState(Icons.Outlined.Forum, stringResource(R.string.rooms_empty), stringResource(R.string.rooms_empty_body), Modifier.padding(top = 32.dp))
                     }
                     else -> {
-                        item { Text(stringResource(R.string.rooms_count, total), style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp)) }
-                        items(rooms, key = { it.roomId }, contentType = { "room" }) { r -> RoomRow(r) { nav.navigate(RoomRoute(r.roomId)) } }
+                        val bySize = filter == RoomFilter.DATABASE
+                        item {
+                            Text(
+                                if (bySize) stringResource(R.string.rooms_database_note) else stringResource(R.string.rooms_count, total),
+                                style = if (bySize) MaterialTheme.typography.bodySmall else CtrlType.Data, color = CtrlColors.Muted,
+                                modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp),
+                            )
+                        }
+                        items(rooms, key = { it.roomId }, contentType = { "room" }) { r ->
+                            RoomRow(r, databaseSize = if (bySize) sizes[r.roomId] else null) { nav.navigate(RoomRoute(r.roomId)) }
+                        }
                         if (next != null) {
                             item {
                                 CtrlTextButton(onClick = { scope.launch { load(next) } }, enabled = !loading, modifier = Modifier.fillMaxWidth().padding(8.dp)) {
@@ -178,8 +218,10 @@ fun RoomsScreen() {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun RoomRow(r: AdminRoom, onClick: () -> Unit) {
+fun RoomRow(r: AdminRoom, databaseSize: Long? = null, onClick: () -> Unit) {
+    val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().topDivider().clickable(onClick = onClick).padding(horizontal = Gutter, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -187,14 +229,22 @@ fun RoomRow(r: AdminRoom, onClick: () -> Unit) {
         Avatar(r.avatar, r.label)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(r.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            // The name gets the line when it needs it: tags that no longer fit beside it go to the next line, instead of
+            // squeezing the name down to "A roo…".
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(3.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(r.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (r.isSpace) Tag(stringResource(R.string.tag_space), CtrlColors.Muted)
                 if (r.public) Tag(stringResource(R.string.tag_public))
                 if (r.encryption != null) Tag(stringResource(R.string.tag_encrypted), CtrlColors.Muted)
                 if (!r.federatable) Tag(stringResource(R.string.tag_local_only), CtrlColors.Muted)
             }
             Text(r.canonicalAlias ?: r.roomId, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (databaseSize != null) {
+                Text(stringResource(R.string.room_database_size, formatBytes(context, databaseSize)), style = MaterialTheme.typography.bodySmall, color = CtrlColors.AccentText)
+            }
             Text(
                 listOfNotNull(
                     stringResource(R.string.room_members_line, r.joinedLocalMembers, r.joinedMembers),
@@ -203,7 +253,7 @@ fun RoomRow(r: AdminRoom, onClick: () -> Unit) {
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                maxLines = 2,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
             )
         }

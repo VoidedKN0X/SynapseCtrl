@@ -10,8 +10,17 @@ import kotlin.math.roundToInt
 fun percent(fraction: Double): Int = (fraction * 100).roundToInt().coerceIn(0, 100)
 
 /** "5 minutes ago", "at 14:02", using the phone's locale and clock format. */
-fun relativeTime(epochMs: Long): String =
+fun relativeTime(epochMs: Long, startsSentence: Boolean = false): String =
     DateUtils.getRelativeTimeSpanString(epochMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+        .let { if (startsSentence) it else midSentence(it) }
+
+/**
+ * Android writes relative times as the start of a sentence ("Vor 13 Minuten", "Il y a 2 heures"). Inside one
+ * ("gesehen vor 13 Minuten", "vu il y a 2 heures") the first letter is small, unless the word is written in
+ * capitals throughout.
+ */
+fun midSentence(text: String): String =
+    if (text.length >= 2 && text[0].isUpperCase() && text[1].isLowerCase()) text[0].lowercaseChar() + text.substring(1) else text
 
 /** 1,234,567 with the phone's grouping. */
 fun formatCount(n: Long): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(n)

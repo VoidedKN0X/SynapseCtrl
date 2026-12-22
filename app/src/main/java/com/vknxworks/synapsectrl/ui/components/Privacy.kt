@@ -43,3 +43,30 @@ fun copySensitive(context: Context, label: String, text: String) {
     }
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
 }
+
+/** How long a copied password stays on the clipboard. */
+const val SECRET_CLIP_MS = 60_000L
+
+private val secretClipHandler = android.os.Handler(android.os.Looper.getMainLooper())
+private var secretClipClear: Runnable? = null
+
+/**
+ * Copies a password: marked as sensitive like [copySensitive], and taken off the clipboard again after
+ * [SECRET_CLIP_MS] unless something else was copied since. When SynapseCtrl isn't on screen then, Android doesn't
+ * let it look at the clipboard; it is cleared all the same (the password is the likeliest thing on it). The timer
+ * doesn't survive the app being ended.
+ */
+fun copySecret(context: Context, label: String, text: String) {
+    copySensitive(context, label, text)
+    val cm = context.applicationContext.getSystemService(ClipboardManager::class.java) ?: return
+    secretClipClear?.let(secretClipHandler::removeCallbacks)
+    val task = Runnable {
+        secretClipClear = null
+        runCatching {
+            val desc = cm.primaryClipDescription
+            if (desc == null || desc.label == label) cm.clearPrimaryClip()
+        }
+    }
+    secretClipClear = task
+    secretClipHandler.postDelayed(task, SECRET_CLIP_MS)
+}

@@ -77,10 +77,13 @@ object ServerAddress {
      * whether it's actually used is a separate, explicit per-server switch.
      */
     fun parse(input: String): Result {
-        val text = input.trim().trimEnd('/')
+        val raw = input.trim()
+        val http = raw.startsWith("http://", ignoreCase = true)
+        val hasScheme = http || raw.startsWith("https://", ignoreCase = true)
+        // Only "https://" so far: not an address yet (without this it would be read as a server called "https").
+        if (hasScheme && raw.substringAfter("://").trim('/').isEmpty()) return Result(null, AddressProblem.INVALID)
+        val text = raw.trimEnd('/')
         if (text.isEmpty()) return Result(null, AddressProblem.INVALID)
-        val http = text.startsWith("http://", ignoreCase = true)
-        val hasScheme = http || text.startsWith("https://", ignoreCase = true)
         val withScheme = if (hasScheme) text else "https://$text"
         val parsed = withScheme.toHttpUrlOrNull() ?: return Result(null, AddressProblem.INVALID)
         if (parsed.host.isBlank()) return Result(null, AddressProblem.INVALID)

@@ -99,6 +99,7 @@ import com.vknxworks.synapsectrl.ui.components.GroupRow
 import com.vknxworks.synapsectrl.ui.components.GroupSwitch
 import com.vknxworks.synapsectrl.ui.components.ScreenTopBar
 import com.vknxworks.synapsectrl.ui.components.SecureScreen
+import com.vknxworks.synapsectrl.ui.components.copySecret
 import com.vknxworks.synapsectrl.ui.components.copySensitive
 import com.vknxworks.synapsectrl.ui.components.relativeTime
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
@@ -227,7 +228,7 @@ fun UserScreen(userId: String) {
                         if (u.createdMs > 0) GroupRow(stringResource(R.string.created), formatDateTime(context, u.createdMs), icon = Icons.Outlined.Schedule)
                         GroupRow(
                             stringResource(R.string.last_seen_title),
-                            u.lastSeenTs?.takeIf { it > 0 }?.let { "${relativeTime(it)} · ${formatDateTime(context, it)}" } ?: stringResource(R.string.never_seen),
+                            u.lastSeenTs?.takeIf { it > 0 }?.let { "${relativeTime(it, startsSentence = true)} · ${formatDateTime(context, it)}" } ?: stringResource(R.string.never_seen),
                             icon = Icons.Outlined.Schedule,
                         )
                         GroupRow(
@@ -500,7 +501,7 @@ private fun ResetPasswordDialog(userId: String, onDismiss: () -> Unit, onConfirm
                 CtrlTextField(value = password, onValueChange = { password = it }, singleLine = true, textStyle = CtrlType.Data, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CtrlTextButton(onClick = { password = strongPassword() }) { Text(stringResource(R.string.generate)) }
-                    CtrlTextButton(onClick = { copySensitive(context, userId, password) }) { Text(stringResource(R.string.copy)) }
+                    CtrlTextButton(onClick = { copySecret(context, userId, password) }) { Text(stringResource(R.string.copy)) }
                 }
                 GroupSwitch(stringResource(R.string.logout_devices_too), null, checked = logout) { logout = it }
             }

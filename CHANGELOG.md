@@ -2,6 +2,30 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.0 (2026-12-22)
+
+Checked on a phone (Android 16) against a stand-in Synapse server: every tab in English, Dutch, French and German, light and dark, at large text and in landscape; installed over 1.11.3 with a server set up, which was still there afterwards.
+
+### Added
+- **The rooms that fill your database.** Rooms has a new **Database** filter: the ten rooms that take the most space in the server's database, biggest first, each with Synapse's estimate of its size. These are the rooms where **Purge old history** frees the most. Needs Synapse 1.83 or newer.
+- **Loose ends (forward extremities).** A room's page now shows how many it has and says when that is too many: the usual reason a room has become slow for the server. **Clear loose ends** fixes it after a confirmation; nothing in the room is deleted. Not offered in read-only mode.
+- **Show an invite as a QR code**, for someone standing next to you: their camera shows your server and the registration token. The code is kept out of screenshots like the rest of the Invites page.
+- **Tap the tab you're on to go back to the top** of its list, on all five tabs (also on the side rail in landscape).
+
+### Changed
+- **The Overview shows its numbers at once.** It used to wait for every health check before showing anything; with a check that doesn't answer (a closed federation port, for example) that meant a spinner for about 25 seconds. Now the users, rooms, media and reports appear in about 2 seconds and the health checks fill in when they are done.
+- **A copied password leaves the clipboard after a minute** (new accounts and password resets), unless you copied something else in the meantime.
+- **The keyboard is asked not to learn** what you type in the app (user IDs, room names, server addresses).
+- **Releases are now also signed with APK Signature Scheme v3**, with the same key as before: updates install as usual. Each build is checked for libraries with known flaws and for permissions that weren't there before, and the app's first unit tests (reading the server's answers, read-only mode, the "type the ID" confirmations, addresses, the QR encoder) must pass before a release is made.
+
+### Fixed
+- **An unexpected answer from the server could close the app** instead of showing a message (a text where a number was expected, for example). Older or SQLite-based servers that send yes/no values as 0 and 1 in the user list are now read correctly.
+- **Room details were cut after three lines**: access rules, details and the list of state events by type now show everything.
+- **The name of the tab you're on sometimes stayed hidden** in the bottom bar after switching tabs; it now shows whenever it fits.
+- **Large text:** the Overview's tiles no longer break words in the middle or cut the number ("34 …"): they go under each other, and tiles in one row are equally tall. A room's tags move to the next line instead of squeezing its name down to a few letters.
+- **German and French:** "gesehen vor 13 Minuten" and "vu il y a 2 heures" instead of a capital letter in the middle of the line.
+- **Typing only "https://" as the address** was accepted as a server called "https".
+
 ## v1.11.3 (2026-12-22)
 
 Checked on a phone (Android 16) with a debug build: the setup screen in English, Dutch, French and German.

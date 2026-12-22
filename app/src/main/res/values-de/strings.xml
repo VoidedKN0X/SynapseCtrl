@@ -20,6 +20,7 @@
     <string name="theme_dark">Dunkel</string>
     <string name="theme_light">Hell</string>
     <string name="theme_black">Reines Schwarz</string>
+    <string name="close">Schließen</string>
     <string name="cancel">Abbrechen</string>
     <string name="retry">Erneut versuchen</string>
     <string name="remove">Entfernen</string>
@@ -386,6 +387,7 @@
     <string name="att_media">Lokale Medien bei %1$s</string>
     <string name="att_media_detail">Über deinem Limit von %1$s (einstellbar unter Benachrichtigungen)</string>
     <string name="att_background">Datenbank-Updates laufen</string>
+    <string name="health_checking">Wird geprüft …</string>
     <string name="group_health">Zustandsprüfungen</string>
     <string name="health_footer">Von deinem Smartphone aus gegen die öffentlichen Adressen deines Servers geprüft, ohne externen Tester. Der Test für große Anfragen sendet etwa 300 kB ohne Anmeldung, was Synapse ablehnt, daher ändert sich auf deinem Server nichts; er wird höchstens alle 3 Stunden wiederholt (alle 30 Minuten, solange er fehlschlägt). Zieh nach unten, um jetzt alles erneut zu prüfen.</string>
     <string name="health_unavailable">Zustandsprüfungen konnten nicht laufen</string>
@@ -469,6 +471,27 @@
     <string name="filter_public">Öffentlich</string>
     <string name="filter_empty">Leer</string>
     <string name="filter_large">Groß</string>
+    <string name="filter_database">Datenbank</string>
+    <string name="rooms_database_note">Die zehn Räume, die in der Datenbank des Servers am meisten Platz belegen, die größten zuerst. Die Größen sind Schätzungen von Synapse.</string>
+    <string name="room_database_size">Etwa %1$s in der Datenbank</string>
+    <string name="room_extremities">Lose Enden</string>
+    <plurals name="room_extremities_count">
+        <item quantity="one">%1$d loses Ende (Forward Extremity)</item>
+        <item quantity="other">%1$d lose Enden (Forward Extremities)</item>
+    </plurals>
+    <string name="room_extremities_fine">Das ist normal.</string>
+    <string name="room_extremities_many">Viele lose Enden machen jede neue Nachricht in diesem Raum für den Server langsam. Sie aufzuräumen ist die übliche Lösung.</string>
+    <string name="clear_extremities">Lose Enden aufräumen</string>
+    <string name="clear_extremities_subtitle">Behebt einen langsam gewordenen Raum; im Raum wird nichts gelöscht</string>
+    <string name="clear_extremities_body">Synapse entfernt die losen Enden (Forward Extremities) dieses Raums bis auf das neueste und fügt ein kleines Markierungsereignis ein, damit der Raum von dort weiterläuft. Nachrichten und Mitglieder bleiben. Hat der Raum bald wieder viele, verhält sich ein Server im Raum falsch.</string>
+    <string name="clear_extremities_confirm">Aufräumen</string>
+    <plurals name="done_extremities_cleared">
+        <item quantity="one">%1$d loses Ende aufgeräumt</item>
+        <item quantity="other">%1$d lose Enden aufgeräumt</item>
+    </plurals>
+    <string name="invite_qr">Als QR-Code anzeigen</string>
+    <string name="invite_qr_body">Lass die neue Person diesen Code mit der Kamera scannen: Er zeigt deinen Server und das Registrierungstoken. Wer den Code sieht, kann ein Konto anlegen, solange die Einladung gültig ist.</string>
+    <string name="invite_qr_description">QR-Code mit der Einladung für %1$s</string>
     <string name="rooms_empty">Keine Räume hier</string>
     <string name="rooms_empty_body">Kein Raum passt zu dieser Suche und diesem Filter.</string>
     <string name="rooms_count">%1$d Räume</string>

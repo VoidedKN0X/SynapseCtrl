@@ -20,6 +20,7 @@
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>
     <string name="theme_black">Noir pur</string>
+    <string name="close">Fermer</string>
     <string name="cancel">Annuler</string>
     <string name="retry">Réessayer</string>
     <string name="remove">Supprimer</string>
@@ -386,6 +387,7 @@
     <string name="att_media">Médias locaux à %1$s</string>
     <string name="att_media_detail">Au-delà de votre limite de %1$s (à régler dans Notifications)</string>
     <string name="att_background">Mises à jour de la base de données en cours</string>
+    <string name="health_checking">Vérification en cours…</string>
     <string name="group_health">Vérifications de santé</string>
     <string name="health_footer">Vérifié depuis votre téléphone sur les adresses publiques de votre serveur, sans testeur externe. Le test des grosses requêtes envoie environ 300 kB sans connexion, ce que Synapse refuse, donc rien ne change sur votre serveur ; il est répété au plus toutes les 3 heures (toutes les 30 minutes tant qu\'il échoue). Tirez vers le bas pour tout revérifier maintenant.</string>
     <string name="health_unavailable">Les vérifications de santé n\'ont pas pu s\'exécuter</string>
@@ -469,6 +471,29 @@
     <string name="filter_public">Publics</string>
     <string name="filter_empty">Vides</string>
     <string name="filter_large">Grands</string>
+    <string name="filter_database">Base de données</string>
+    <string name="rooms_database_note">Les dix salons qui occupent le plus de place dans la base de données du serveur, du plus grand au plus petit. Les tailles sont des estimations de Synapse.</string>
+    <string name="room_database_size">Environ %1$s dans la base de données</string>
+    <string name="room_extremities">Extrémités libres</string>
+    <plurals name="room_extremities_count">
+        <item quantity="one">%1$d extrémité libre (forward extremity)</item>
+        <item quantity="many">%1$d extrémités libres (forward extremities)</item>
+        <item quantity="other">%1$d extrémités libres (forward extremities)</item>
+    </plurals>
+    <string name="room_extremities_fine">C\'est normal.</string>
+    <string name="room_extremities_many">Beaucoup d\'extrémités libres rendent chaque nouveau message de ce salon lent à traiter pour le serveur. Les nettoyer est la solution habituelle.</string>
+    <string name="clear_extremities">Nettoyer les extrémités libres</string>
+    <string name="clear_extremities_subtitle">Répare un salon devenu lent ; rien n\'est supprimé dans le salon</string>
+    <string name="clear_extremities_body">Synapse retire les extrémités libres (forward extremities) de ce salon sauf la plus récente et ajoute un petit événement marqueur pour que le salon reparte de là. Les messages et les membres restent. Si le salon en a de nouveau beaucoup peu après, un serveur du salon se comporte mal.</string>
+    <string name="clear_extremities_confirm">Nettoyer</string>
+    <plurals name="done_extremities_cleared">
+        <item quantity="one">%1$d extrémité libre nettoyée</item>
+        <item quantity="many">%1$d extrémités libres nettoyées</item>
+        <item quantity="other">%1$d extrémités libres nettoyées</item>
+    </plurals>
+    <string name="invite_qr">Afficher en code QR</string>
+    <string name="invite_qr_body">Faites scanner ce code par la nouvelle personne avec son appareil photo : il indique votre serveur et le jeton d\'inscription. Toute personne qui voit le code peut créer un compte tant que l\'invitation est valable.</string>
+    <string name="invite_qr_description">Code QR avec l\'invitation pour %1$s</string>
     <string name="rooms_empty">Aucun salon ici</string>
     <string name="rooms_empty_body">Aucun salon ne correspond à cette recherche et ce filtre.</string>
     <string name="rooms_count">%1$d salons</string>

@@ -10,20 +10,39 @@ import kotlinx.serialization.json.JsonObject
 
 // ---------- Users (docs/admin_api/user_admin_api.md) ----------
 
+/**
+ * Yes/no fields that some Synapse versions (and SQLite-backed servers) send as 0 and 1 instead of false and
+ * true: the user lists in Synapse's own documentation show both.
+ */
+object LooseBoolean : kotlinx.serialization.KSerializer<Boolean> {
+    override val descriptor = kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("LooseBoolean", kotlinx.serialization.descriptors.PrimitiveKind.BOOLEAN)
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Boolean {
+        val p = (decoder as? kotlinx.serialization.json.JsonDecoder)?.decodeJsonElement() as? kotlinx.serialization.json.JsonPrimitive ?: return decoder.decodeBoolean()
+        return when (p.content.lowercase()) {
+            "true", "1" -> true
+            "false", "0", "null", "" -> false
+            else -> throw kotlinx.serialization.SerializationException("not a yes/no value")
+        }
+    }
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: Boolean) = encoder.encodeBoolean(value)
+}
+
 /** One entry of GET /_synapse/admin/v3/users, and GET /_synapse/admin/v2/users/<user_id>. */
 @Serializable
 data class AdminUser(
     val name: String = "",
     val displayname: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
-    @SerialName("is_guest") val isGuest: Boolean = false,
-    val admin: Boolean = false,
+    @Serializable(with = LooseBoolean::class) @SerialName("is_guest") val isGuest: Boolean = false,
+    @Serializable(with = LooseBoolean::class) val admin: Boolean = false,
     @SerialName("user_type") val userType: String? = null,
-    val deactivated: Boolean = false,
-    val erased: Boolean = false,
-    @SerialName("shadow_banned") val shadowBanned: Boolean = false,
-    val locked: Boolean = false,
-    val suspended: Boolean = false,
+    @Serializable(with = LooseBoolean::class) val deactivated: Boolean = false,
+    @Serializable(with = LooseBoolean::class) val erased: Boolean = false,
+    @Serializable(with = LooseBoolean::class) @SerialName("shadow_banned") val shadowBanned: Boolean = false,
+    @Serializable(with = LooseBoolean::class) val locked: Boolean = false,
+    @Serializable(with = LooseBoolean::class) val suspended: Boolean = false,
     /** Milliseconds in the list; the single-user API has returned seconds in older versions (see [createdMs]). */
     @SerialName("creation_ts") val creationTs: Long = 0,
     @SerialName("last_seen_ts") val lastSeenTs: Long? = null,
@@ -242,6 +261,42 @@ data class RoomList(
     @SerialName("total_rooms") val totalRooms: Long = 0,
     @SerialName("next_batch") val nextBatch: String? = null,
 )
+
+/** One entry of GET /_synapse/admin/v1/statistics/database/rooms. */
+@Serializable
+data class DatabaseRoom(
+    @SerialName("room_id") val roomId: String = "",
+    @SerialName("estimated_size") val estimatedSize: Long = 0,
+)
+
+@Serializable
+data class DatabaseRooms(val rooms: List<DatabaseRoom> = emptyList())
+
+/** GET /_synapse/admin/v1/rooms/<room_id>/forward_extremities. */
+@Serializable
+data class ForwardExtremities(val count: Long = 0, val results: List<ForwardExtremity> = emptyList()) {
+    /**
+     * A healthy room has one or a few; many of them make every new message slow to handle, and
+     * Synapse's own advice is to clear them from about ten up.
+     */
+    val many: Boolean get() = count >= MANY
+    /** One is what's left after clearing: nothing to do then. */
+    val clearable: Boolean get() = count > 1
+
+    companion object {
+        const val MANY = 10L
+    }
+}
+
+@Serializable
+data class ForwardExtremity(
+    @SerialName("event_id") val eventId: String = "",
+    val depth: Long = 0,
+    @SerialName("received_ts") val receivedTs: Long = 0,
+)
+
+@Serializable
+data class DeletedExtremities(val deleted: Long = 0)
 
 /** GET /_synapse/admin/v1/rooms/<room_id>/members. */
 @Serializable

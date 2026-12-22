@@ -93,7 +93,7 @@ fun UserSessionsScreen(userId: String) {
                             conn.ip.ifBlank { stringResource(R.string.sessions_no_ip) },
                             listOfNotNull(
                                 conn.deviceId.ifBlank { stringResource(R.string.sessions_no_device) },
-                                conn.lastSeen.takeIf { it > 0 }?.let { "${relativeTime(it)} · ${formatDateTime(context, it)}" },
+                                conn.lastSeen.takeIf { it > 0 }?.let { "${relativeTime(it, startsSentence = true)} · ${formatDateTime(context, it)}" },
                                 conn.userAgent.takeIf { it.isNotBlank() },
                             ).joinToString("\n"),
                             icon = Icons.Outlined.Devices,

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.GppBad
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +47,9 @@ import com.vknxworks.synapsectrl.R
 import com.vknxworks.synapsectrl.container
 import com.vknxworks.synapsectrl.data.admin.AdminRoom
 import com.vknxworks.synapsectrl.data.admin.BlockStatus
+import com.vknxworks.synapsectrl.data.admin.ForwardExtremities
+import com.vknxworks.synapsectrl.data.admin.deleteForwardExtremities
+import com.vknxworks.synapsectrl.data.admin.forwardExtremities
 import com.vknxworks.synapsectrl.data.admin.DeleteStatus
 import com.vknxworks.synapsectrl.data.admin.blockStatus
 import com.vknxworks.synapsectrl.data.admin.deleteRoom
@@ -90,7 +95,7 @@ import com.vknxworks.synapsectrl.data.admin.StatusPoll
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 
-private class RoomInfo(val room: AdminRoom, val members: List<String>?, val stateTypes: Map<String, Int>?, val block: BlockStatus?)
+private class RoomInfo(val room: AdminRoom, val members: List<String>?, val stateTypes: Map<String, Int>?, val block: BlockStatus?, val extremities: ForwardExtremities?)
 
 private sealed class Pending {
     data object MakeAdmin : Pending()
@@ -100,6 +105,7 @@ private sealed class Pending {
     data class Kick(val userId: String) : Pending()
     data object Delete : Pending()
     data object Purge : Pending()
+    data object ClearExtremities : Pending()
 }
 
 /** One room: its settings and members, and the admin actions for it. */
@@ -135,7 +141,8 @@ fun RoomScreen(roomId: String) {
                     }.getOrNull()
                 }
                 val block = async { runCatching { client.blockStatus(roomId) }.getOrNull() }
-                RoomInfo(room.await(), members.await(), state.await(), block.await())
+                val extremities = async { runCatching { client.forwardExtremities(roomId) }.getOrNull() }
+                RoomInfo(room.await(), members.await(), state.await(), block.await(), extremities.await())
             }
             error = null
         } catch (e: ApiError) {
@@ -207,6 +214,15 @@ fun RoomScreen(roomId: String) {
                             icon = Icons.Outlined.Chat, showChevron = true,
                             onClick = { nav.navigate(RoomMessagesRoute(roomId)) },
                         )
+                        i.extremities?.let { ext ->
+                            GroupRow(
+                                stringResource(R.string.room_extremities),
+                                pluralStringResource(R.plurals.room_extremities_count, ext.count.toInt(), ext.count.toInt()) + "\n" +
+                                    stringResource(if (ext.many) R.string.room_extremities_many else R.string.room_extremities_fine),
+                                icon = Icons.Outlined.AccountTree,
+                                iconTint = if (ext.many) Health.warn else CtrlColors.Muted,
+                            )
+                        }
                         i.stateTypes?.takeIf { it.isNotEmpty() }?.let { types ->
                             GroupRow(
                                 stringResource(R.string.room_state_title),
@@ -241,6 +257,9 @@ fun RoomScreen(roomId: String) {
                             }
                             GroupSwitch(stringResource(R.string.block_room), stringResource(R.string.block_room_subtitle), checked = i.block?.block == true, icon = Icons.Outlined.Block) { pending = Pending.Block(it) }
                             GroupRow(stringResource(R.string.quarantine_room_media), stringResource(R.string.quarantine_room_media_subtitle), icon = Icons.Outlined.GppBad, onClick = { pending = Pending.Quarantine })
+                            if (i.extremities?.clearable == true) {
+                                GroupRow(stringResource(R.string.clear_extremities), stringResource(R.string.clear_extremities_subtitle), icon = Icons.Outlined.AccountTree, onClick = { pending = Pending.ClearExtremities })
+                            }
                             GroupRow(
                                 stringResource(R.string.purge_history), stringResource(R.string.purge_history_subtitle),
                                 icon = Icons.Outlined.AutoDelete, iconTint = MaterialTheme.colorScheme.error, titleColor = MaterialTheme.colorScheme.error,
@@ -291,6 +310,19 @@ fun RoomScreen(roomId: String) {
                 actions.run(null) {
                     val n = client.quarantineRoomMedia(roomId).numQuarantined
                     actions.say(context.getString(R.string.done_quarantined, n))
+                }
+            },
+        )
+        Pending.ClearExtremities -> ConfirmDialog(
+            title = stringResource(R.string.clear_extremities),
+            body = stringResource(R.string.clear_extremities_body),
+            confirmLabel = stringResource(R.string.clear_extremities_confirm),
+            onDismiss = { pending = null },
+            onConfirm = {
+                pending = null
+                actions.run(null, after = { reload++ }) {
+                    val n = client.deleteForwardExtremities(roomId).toInt()
+                    actions.say(context.resources.getQuantityString(R.plurals.done_extremities_cleared, n, n))
                 }
             },
         )

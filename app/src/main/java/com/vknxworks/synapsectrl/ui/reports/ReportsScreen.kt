@@ -63,6 +63,8 @@ import com.vknxworks.synapsectrl.ui.components.ScreenTopBar
 import com.vknxworks.synapsectrl.ui.components.TabTitle
 import com.vknxworks.synapsectrl.ui.components.relativeTime
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
+import com.vknxworks.synapsectrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.synapsectrl.ui.nav.ReportsRoute
 import com.vknxworks.synapsectrl.ui.nav.ReportRoute
 import com.vknxworks.synapsectrl.ui.nav.UserRoute
 import com.vknxworks.synapsectrl.ui.theme.CtrlColors
@@ -147,7 +149,9 @@ private fun EventReportList() {
     LaunchedEffect(active?.server?.id, reload) { load(null) }
 
     PullToRefreshBox(isRefreshing = loading && reports.isNotEmpty(), onRefresh = { reload++ }) {
-        LazyColumn(Modifier.fillMaxSize()) {
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        ScrollToTopOnReselect(ReportsRoute, listState)
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
             val err = error
             when {
                 reports.isEmpty() && err != null -> item { ErrorBlock(err) { reload++ } }
@@ -204,7 +208,9 @@ private fun UserReportList(actions: ScreenActions) {
             error = e
         }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    ScrollToTopOnReselect(ReportsRoute, listState)
+    LazyColumn(Modifier.fillMaxSize(), state = listState) {
         val list = reports
         val err = error
         when {
@@ -279,7 +285,9 @@ fun FederationList(actions: ScreenActions) {
             error = e
         }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    ScrollToTopOnReselect(ReportsRoute, listState)
+    LazyColumn(Modifier.fillMaxSize(), state = listState) {
         val l = list
         val err = error
         when {

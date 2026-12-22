@@ -273,9 +273,15 @@ fun Tag(text: String, color: androidx.compose.ui.graphics.Color = CtrlColors.Acc
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null) {
     CtrlCard(modifier, contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        CtrlLabel(label)
-        Text(value, style = CtrlType.Metric, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Two lines for long words ("Lokale Medien" at large text) rather than "Lokale Medi…".
+        Text(label, style = CtrlType.Label, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // The number is the point of the tile: at large text or in a narrow tile it gets smaller instead of being cut ("34 …").
+        var shrink by remember(value) { mutableStateOf(1f) }
+        Text(
+            value, style = CtrlType.Metric, fontSize = CtrlType.Metric.fontSize * shrink, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+            onTextLayout = { if (it.hasVisualOverflow && shrink > 0.45f) shrink *= 0.88f },
+        )
+        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 5, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -298,6 +304,15 @@ fun ErrorBlock(error: Throwable, onRetry: () -> Unit) {
     }
 }
 
+/** The rule behind [TypedConfirmDialog]: only the exact ID lets the action through. */
+object TypedConfirm {
+    /**
+     * Spaces around what was typed don't count (keyboards add one after a word). Everything else has to be the
+     * same, upper and lower case included: Matrix IDs differ in case, and "close enough" must never delete a room.
+     */
+    fun matches(typed: String, expected: String): Boolean = expected.isNotEmpty() && typed.trim() == expected
+}
+
 /**
  * The confirmation for actions that can't be undone: says what will happen, and only allows the
  * action once [expected] (a user or room ID) is typed exactly.
@@ -313,7 +328,7 @@ fun TypedConfirmDialog(
     extra: (@Composable () -> Unit)? = null,
 ) {
     var typed by remember { mutableStateOf("") }
-    val matches = typed.trim() == expected
+    val matches = TypedConfirm.matches(typed, expected)
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         guard = true,

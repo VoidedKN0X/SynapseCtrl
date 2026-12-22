@@ -21,8 +21,17 @@ private val V1 = Api.Admin(1)
 private val V2 = Api.Admin(2)
 private val V3 = Api.Admin(3)
 
-private fun <T> decode(strategy: DeserializationStrategy<T>, e: JsonElement): T =
+/**
+ * An answer that isn't shaped as expected (a text where a number belongs, a list where an object belongs) is
+ * reported like any other wrong answer, with a message on the page: it must never end the app.
+ */
+private fun <T> decode(strategy: DeserializationStrategy<T>, e: JsonElement): T = try {
     if (e is JsonNull) ApiJson.decodeFromJsonElement(strategy, JsonObject(emptyMap())) else ApiJson.decodeFromJsonElement(strategy, e)
+} catch (_: kotlinx.serialization.SerializationException) {
+    throw com.vknxworks.synapsectrl.data.api.ApiError.NotSynapse()
+} catch (_: IllegalArgumentException) {
+    throw com.vknxworks.synapsectrl.data.api.ApiError.NotSynapse()
+}
 
 private fun Map<String, String?>.clean(): Map<String, String> = mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
 
@@ -362,6 +371,22 @@ suspend fun SynapseClient.rooms(
 
 /** GET /_synapse/admin/v1/rooms/<room_id>. */
 suspend fun SynapseClient.room(roomId: String): AdminRoom = decode(AdminRoom.serializer(), get(V1, "rooms", roomId))
+
+/**
+ * GET /_synapse/admin/v1/statistics/database/rooms: the ten rooms that take the most space in the
+ * database, biggest first, with an estimated size in bytes. Synapse works this out on request, which can
+ * take a while on a big server; old servers (before 1.83) don't have it.
+ */
+suspend fun SynapseClient.databaseRooms(): List<DatabaseRoom> =
+    decode(DatabaseRooms.serializer(), get(V1, "statistics", "database", "rooms")).rooms
+
+/** GET /_synapse/admin/v1/rooms/<room_id>/forward_extremities: the loose ends of the room's event graph. */
+suspend fun SynapseClient.forwardExtremities(roomId: String): ForwardExtremities =
+    decode(ForwardExtremities.serializer(), get(V1, "rooms", roomId, "forward_extremities"))
+
+/** DELETE /_synapse/admin/v1/rooms/<room_id>/forward_extremities: removes all but the newest. Returns how many went. */
+suspend fun SynapseClient.deleteForwardExtremities(roomId: String): Long =
+    decode(DeletedExtremities.serializer(), delete(V1, "rooms", roomId, "forward_extremities")).deleted
 
 /** GET /_synapse/admin/v1/rooms/<room_id>/members. */
 suspend fun SynapseClient.roomMembers(roomId: String): RoomMembers = decode(RoomMembers.serializer(), get(V1, "rooms", roomId, "members"))

@@ -20,6 +20,7 @@
     <string name="theme_dark">Donker</string>
     <string name="theme_light">Licht</string>
     <string name="theme_black">Puur zwart</string>
+    <string name="close">Sluiten</string>
     <string name="cancel">Annuleren</string>
     <string name="retry">Opnieuw proberen</string>
     <string name="remove">Verwijderen</string>
@@ -386,6 +387,7 @@
     <string name="att_media">Lokale media op %1$s</string>
     <string name="att_media_detail">Boven je limiet van %1$s (stel ze in bij Meldingen)</string>
     <string name="att_background">Database-updates bezig</string>
+    <string name="health_checking">Bezig met controleren…</string>
     <string name="group_health">Gezondheidscontroles</string>
     <string name="health_footer">Gecontroleerd vanaf je telefoon tegen de publieke adressen van je server, zonder externe testdienst. De test met een groot verzoek stuurt ongeveer 300 kB zonder aan te melden, wat Synapse weigert, dus er verandert niets op je server; hij wordt hoogstens om de 3 uur herhaald (om de 30 minuten zolang hij faalt). Trek omlaag om alles nu opnieuw te controleren.</string>
     <string name="health_unavailable">De gezondheidscontroles konden niet uitgevoerd worden</string>
@@ -469,6 +471,27 @@
     <string name="filter_public">Openbaar</string>
     <string name="filter_empty">Leeg</string>
     <string name="filter_large">Groot</string>
+    <string name="filter_database">Database</string>
+    <string name="rooms_database_note">De tien kamers die de meeste ruimte innemen in de database van de server, grootste eerst. De groottes zijn schattingen van Synapse.</string>
+    <string name="room_database_size">Ongeveer %1$s in de database</string>
+    <string name="room_extremities">Losse eindjes</string>
+    <plurals name="room_extremities_count">
+        <item quantity="one">%1$d los eindje (forward extremity)</item>
+        <item quantity="other">%1$d losse eindjes (forward extremities)</item>
+    </plurals>
+    <string name="room_extremities_fine">Dat is normaal.</string>
+    <string name="room_extremities_many">Veel losse eindjes maken elk nieuw bericht in deze kamer traag voor de server. Ze opruimen is de gebruikelijke oplossing.</string>
+    <string name="clear_extremities">Losse eindjes opruimen</string>
+    <string name="clear_extremities_subtitle">Lost een traag geworden kamer op; er wordt niets uit de kamer verwijderd</string>
+    <string name="clear_extremities_body">Synapse verwijdert de losse eindjes (forward extremities) van deze kamer behalve het nieuwste en voegt een klein markeringsevent toe, zodat de kamer van daaruit verdergaat. Berichten en leden blijven. Heeft de kamer er snel weer veel, dan gedraagt een server in de kamer zich verkeerd.</string>
+    <string name="clear_extremities_confirm">Opruimen</string>
+    <plurals name="done_extremities_cleared">
+        <item quantity="one">%1$d los eindje opgeruimd</item>
+        <item quantity="other">%1$d losse eindjes opgeruimd</item>
+    </plurals>
+    <string name="invite_qr">Als QR-code tonen</string>
+    <string name="invite_qr_body">Laat de nieuwe gebruiker dit scannen met de camera: de code toont je server en het registratietoken. Iedereen die de code ziet, kan een account maken zolang de uitnodiging geldig is.</string>
+    <string name="invite_qr_description">QR-code met de uitnodiging voor %1$s</string>
     <string name="rooms_empty">Geen kamers hier</string>
     <string name="rooms_empty_body">Geen enkele kamer past bij deze zoekopdracht en filter.</string>
     <string name="rooms_count">%1$d kamers</string>
