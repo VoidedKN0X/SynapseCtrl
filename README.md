@@ -13,8 +13,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <p>
 <img src=".github/assets/screenshots/1-overview.png" width="200" alt="Overview">
 <img src=".github/assets/screenshots/2-users.png" width="200" alt="Users">
-<img src=".github/assets/screenshots/3-rooms.png" width="200" alt="Rooms">
-<img src=".github/assets/screenshots/4-media.png" width="200" alt="Media">
+<img src=".github/assets/screenshots/3-user.png" width="200" alt="User">
+<img src=".github/assets/screenshots/4-rooms.png" width="200" alt="Rooms">
 </p>
 
 ## Features
