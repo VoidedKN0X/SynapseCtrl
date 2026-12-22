@@ -106,8 +106,8 @@ fun InvitesScreen(createOnOpen: Boolean = false) {
         }
     }
 
-    // Where people sign up: the server name (vkhub.org), and the homeserver address from client
-    // discovery (chat.vkhub.org) when the Overview found one.
+    // Where people sign up: the server name (example.org), and the homeserver address from client
+    // discovery (chat.example.org) when the Overview found one.
     val homeserverHost = server?.id?.let { states[it] }?.summary?.health
         ?.firstOrNull { it.id == HealthId.WELL_KNOWN_CLIENT }?.detail?.toHttpUrlOrNull()?.host
     fun share(t: RegistrationToken) {

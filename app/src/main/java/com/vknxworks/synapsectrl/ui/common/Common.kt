@@ -82,10 +82,10 @@ fun formatDateTime(context: Context, ms: Long): String =
 
 fun formatDate(context: Context, ms: Long): String = DateFormat.getDateFormat(context).format(Date(ms))
 
-/** The localpart of a user ID: @axel:vkhub.org → axel. */
+/** The localpart of a user ID: @alice:example.org → alice. */
 fun localpart(userId: String): String = userId.removePrefix("@").substringBefore(':')
 
-/** A full user ID from what was typed: "axel" or "@axel:vkhub.org", on [serverName]. */
+/** A full user ID from what was typed: "alice" or "@alice:example.org", on [serverName]. */
 fun fullUserId(typed: String, serverName: String): String {
     val t = typed.trim()
     return when {

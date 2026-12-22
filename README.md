@@ -92,7 +92,7 @@ What SynapseCtrl stores and sends is explained under [Privacy](#privacy).
 
 ## Getting started
 
-1. Open SynapseCtrl and enter the address where Synapse answers, like `https://chat.example.org`, or its LAN address like `http://192.168.1.20:8008` (see [Keep the admin API off the internet](#keep-the-admin-api-off-the-internet)). Without `http://`, SynapseCtrl uses HTTPS. SynapseCtrl only ever connects to this exact address; there's no second or fallback address.
+1. Open SynapseCtrl and enter the address where Synapse answers, like `https://chat.example.org`, or its LAN address like `http://192.168.0.10:8008` (see [Keep the admin API off the internet](#keep-the-admin-api-off-the-internet)). Without `http://`, SynapseCtrl uses HTTPS. SynapseCtrl only ever connects to this exact address; there's no second or fallback address.
 2. Sign in with an admin account: its username (`alice` or `@alice:example.org`) and password, or paste an access token.
    - With a password, SynapseCtrl logs in once and gets its own access token and device, **SynapseCtrl (Android)**. The password is never stored.
    - A pasted token is logged out when you remove the server from SynapseCtrl, so don't paste the token your chat app uses.
@@ -122,7 +122,7 @@ location /_synapse/admin {
 }
 ```
 
-Then point SynapseCtrl straight at Synapse's LAN address, like `http://192.168.1.20:8008`, and use it at home or over your VPN. Plain HTTP is allowed for addresses on your own network, after you switch it on for that server. That includes [Tailscale](https://tailscale.com): its `100.x.y.y` addresses (100.64.0.0/10), its `fd7a:115c:a1e0::` IPv6 addresses and MagicDNS names ending in `.ts.net` count as your own network too, so `http://100.101.102.103:8008` or `http://synapse.tailnet-name.ts.net:8008` works. A name must still point to a private or Tailscale address, or SynapseCtrl won't send your token to it. Synapse must listen on that address: in `homeserver.yaml`, the HTTP listener with the `client` resource needs `bind_addresses` that include the LAN interface (for example `['0.0.0.0']`).
+Then point SynapseCtrl straight at Synapse's LAN address, like `http://192.168.0.10:8008`, and use it at home or over your VPN. Plain HTTP is allowed for addresses on your own network, after you switch it on for that server. That includes [Tailscale](https://tailscale.com): its `100.x.y.y` addresses (100.64.0.0/10), its `fd7a:115c:a1e0::` IPv6 addresses and MagicDNS names ending in `.ts.net` count as your own network too, so `http://100.101.102.103:8008` or `http://synapse.tailnet-name.ts.net:8008` works. A name must still point to a private or Tailscale address, or SynapseCtrl won't send your token to it. Synapse must listen on that address: in `homeserver.yaml`, the HTTP listener with the `client` resource needs `bind_addresses` that include the LAN interface (for example `['0.0.0.0']`).
 
 If SynapseCtrl says the server answers but not on `/_synapse/admin`, it's talking to an address where the admin API is blocked: use the LAN address instead. SynapseCtrl never switches addresses on its own.
 

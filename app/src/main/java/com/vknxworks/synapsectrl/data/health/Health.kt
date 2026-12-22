@@ -233,7 +233,7 @@ class HealthChecker(private val cacheDir: File? = null) {
     private fun shortError(e: Throwable): String = (e.message ?: e.javaClass.simpleName).take(160)
 
     /**
-     * Runs every check for [serverName] (e.g. vkhub.org). [synapseOk] is whether the admin API answered
+     * Runs every check for [serverName] (e.g. example.org). [synapseOk] is whether the admin API answered
      * at the address saved in SynapseCtrl, which is the "Synapse reachable" row. With [forceLarge] the
      * large test request is sent now; otherwise its last result is used while it's recent enough.
      */

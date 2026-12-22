@@ -2,6 +2,13 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.11.3 (2026-12-22)
+
+Checked on a phone (Android 16) with a debug build: the setup screen in English, Dutch, French and German.
+
+### Changed
+- **Neutral examples in the hints.** The examples shown in the server name, username and address fields (and in the README) now use neutral names and addresses (`example.org`, `alice`) in every language. Nothing else changed.
+
 ## v1.11.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in the code (this app has no unit tests).
@@ -407,7 +414,7 @@ The first version of SynapseCtrl, an admin app for your self-hosted Matrix Synap
 
 ### New
 
-- **Add a Synapse server** by its address, like `https://chat.example.org`, or its LAN address, like `http://192.168.1.20:8008`, when the admin API is only open on your network. SynapseCtrl only ever connects to the exact address you enter.
+- **Add a Synapse server** by its address, like `https://chat.example.org`, or its LAN address, like `http://192.168.0.10:8008`, when the admin API is only open on your network. SynapseCtrl only ever connects to the exact address you enter.
 - **Sign in with a password:** SynapseCtrl logs in once with your admin account's username and password and gets its own access token and device, "SynapseCtrl (Android)". The password is never stored.
 - **Or paste an access token** from an admin account, for servers without password login (such as servers using Matrix Authentication Service).
 - **Admin check:** before a server is saved, SynapseCtrl confirms the account is a server admin and shows the Synapse version. A token SynapseCtrl just made for an account that isn't an admin is logged out again straight away.

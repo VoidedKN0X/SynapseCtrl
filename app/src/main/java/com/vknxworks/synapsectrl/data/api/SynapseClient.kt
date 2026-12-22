@@ -70,7 +70,7 @@ sealed class Api {
  * (login, whoami, logout). Signs in with the access token in the Authorization header on every
  * request; the token never goes in a URL. Never logs requests, responses or the token.
  *
- * Paths are given as segments ("users", userId, "admin"), so IDs like @axel:vkhub.org or !room:vkhub.org
+ * Paths are given as segments ("users", userId, "admin"), so IDs like @alice:example.org or !room:example.org
  * are encoded as one path segment each.
  */
 class SynapseClient(

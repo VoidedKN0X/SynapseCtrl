@@ -14,14 +14,14 @@ import java.net.InetAddress
 @Serializable
 data class Server(
     val id: String,
-    /** What the user calls it; defaults to the server name (vkhub.org). */
+    /** What the user calls it; defaults to the server name (example.org). */
     val name: String,
     /**
      * Base address of Synapse's HTTP listener without a path, e.g. https://chat.example.org or
-     * http://192.168.1.20:8008 (the LAN address, when /_synapse/admin is only open on the LAN).
+     * http://192.168.0.10:8008 (the LAN address, when /_synapse/admin is only open on the LAN).
      */
     val url: String,
-    /** The admin account, e.g. @axel:vkhub.org. */
+    /** The admin account, e.g. @alice:example.org. */
     val userId: String,
     /** The device of SynapseCtrl's access token; empty when Synapse didn't say. */
     val deviceId: String = "",
@@ -42,7 +42,7 @@ data class Server(
 
     val isHttp: Boolean get() = parsedUrl?.isHttps == false
 
-    /** The Matrix server name from the user ID (vkhub.org); empty if the ID has none. */
+    /** The Matrix server name from the user ID (example.org); empty if the ID has none. */
     val serverName: String get() = userId.substringAfter(':', "")
 
     /**

@@ -49,11 +49,11 @@ data class AdminStatus(val admin: Boolean = false)
 data class ServerStatus(
     /** Synapse version, e.g. 1.163.2. */
     val version: String,
-    /** The admin account, e.g. @axel:vkhub.org. */
+    /** The admin account, e.g. @alice:example.org. */
     val userId: String,
     /** The device this access token belongs to; empty when Synapse didn't say. */
     val deviceId: String = "",
 ) {
-    /** The server name: the part of the user ID after the first colon (vkhub.org). */
+    /** The server name: the part of the user ID after the first colon (example.org). */
     val serverName: String get() = userId.substringAfter(':', "")
 }
