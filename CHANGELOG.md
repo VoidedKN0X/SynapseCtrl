@@ -13,7 +13,7 @@ Checked on a phone (Android 16) against a stand-in Synapse server: every tab in 
 - **Tap the tab you're on to go back to the top** of its list, on all five tabs (also on the side rail in landscape).
 
 ### Changed
-- **The Overview shows its numbers at once.** It used to wait for every health check before showing anything; with a check that doesn't answer (a closed federation port, for example) that meant a spinner for about 25 seconds. Now the users, rooms, media and reports appear in about 2 seconds and the health checks fill in when they are done.
+- **The Overview shows its numbers at once.** It used to wait for every health check before showing anything; with a check that doesn't answer (a closed federation port, for example) that meant looking at a spinner until the check gave up. Now the users, rooms, media and reports appear as soon as the server has sent them, and the health checks fill in when they are done.
 - **A copied password leaves the clipboard after a minute** (new accounts and password resets), unless you copied something else in the meantime.
 - **The keyboard is asked not to learn** what you type in the app (user IDs, room names, server addresses).
 - **Releases are now also signed with APK Signature Scheme v3**, with the same key as before: updates install as usual. Each build is checked for libraries with known flaws and for permissions that weren't there before, and the app's first unit tests (reading the server's answers, read-only mode, the "type the ID" confirmations, addresses, the QR encoder) must pass before a release is made.
