@@ -106,9 +106,20 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         withContext(Dispatchers.Default) {
             vault.setUp(pin)
-            serverStore.applySealing(sealing())
+            // The PIN counts from here on; what fails now is done at the next unlock.
+            runCatching { serverStore.applySealing(sealing()) }
         }
         locked.value = false
+    }
+
+    /**
+     * The PIN chosen after resetting a lock whose key was lost. It takes the place of the old one in one step. Servers and
+     * settings stay; access tokens sealed with the lost lock can't be opened any more, and SynapseCtrl asks to sign in again.
+     */
+    suspend fun resetLostLock(pin: String) {
+        withContext(Dispatchers.Default) { vault.setUp(pin) }
+        // Locked while the PIN was being saved: the new PIN counts, and it is asked for now.
+        if (vault.isOpen) onUnlocked() else AppLock.lock()
     }
 
     /** Turns the app lock off (after the PIN was confirmed): access tokens go back to Keystore-only encryption. */
@@ -171,6 +182,8 @@ class AppContainer(val context: Context) {
 
     init {
         AppLock.onLocked = { onLocked() }
+        // Without the lock's seal nothing else moves the tokens to a new Keystore key, while the old one still works.
+        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { serverStore.applySealing(false) } }
         // Background checks follow their settings; turning them on or off unseals or seals the
         // access tokens again (only possible while unlocked, where the settings are).
         appScope.launch {
@@ -189,7 +202,8 @@ class AppContainer(val context: Context) {
             }
             notifySettings.settings.drop(1).map { it.polling to it.intervalMinutes }.distinctUntilChanged().collect { (polling, _) ->
                 NotifyWorker.schedule(context, notifySettings.current())
-                if (vault.isOpen) withContext(Dispatchers.Default) { serverStore.applySealing(vault.enabled && !polling) }
+                // What fails now is done at the next unlock.
+                if (vault.isOpen) withContext(Dispatchers.Default) { runCatching { serverStore.applySealing(vault.enabled && !polling) } }
             }
         }
         // "Confirm changes": every request that could change something asks for the fingerprint or PIN first.

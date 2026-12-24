@@ -131,7 +131,7 @@ class Checker(private val context: Context, private val health: HealthChecker) {
         if (settings.on(NotifyEvent.UNREACHABLE) && count >= 2) {
             active = keep + key
             if (key !in prev.active) {
-                val signIn = e is ApiError.Unauthorized || e is ApiError.NotAdmin
+                val signIn = e is ApiError.Unauthorized || e is ApiError.LoginLost || e is ApiError.NotAdmin
                 post += Alert(
                     key, NotifyEvent.UNREACHABLE, Severity.WARNING,
                     s(if (signIn) R.string.nt_signin_title else R.string.nt_unreachable_title, server.name),

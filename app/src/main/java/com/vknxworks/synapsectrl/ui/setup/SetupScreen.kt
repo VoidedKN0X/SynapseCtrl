@@ -213,7 +213,15 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
         val result = connected ?: return
         val oldToken = existingSecrets?.token.orEmpty()
         val oldServer = existing
-        c.sessions.add(result.server.copy(readOnly = readOnly), result.secrets)
+        if (runCatching { c.sessions.add(result.server.copy(readOnly = readOnly), result.secrets) }.isFailure) {
+            // Not kept here, so the token made for it isn't kept on the server either.
+            if (result.server.tokenFromLogin && result.secrets.token != oldToken) {
+                c.appScope.launch { runCatching { c.sessions.logoutToken(result.server, result.secrets) } }
+            }
+            connected = null
+            error = context.getString(R.string.setup_not_saved)
+            return
+        }
         c.allowlist.endSetup()
         // Signed in again with a new token: log the old one out, so it stops working on the server too.
         if (oldServer != null && oldToken.isNotEmpty() && oldToken != result.secrets.token && oldServer.tokenFromLogin) {
@@ -251,6 +259,11 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                         Spacer(Modifier.height(20.dp))
                         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineLarge)
                         Spacer(Modifier.height(8.dp))
+                        // An empty list because the saved one can't be read is not the same as no servers.
+                        if (c.serverStore.damaged) {
+                            Text(stringResource(R.string.servers_damaged), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            Spacer(Modifier.height(8.dp))
+                        }
                         Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

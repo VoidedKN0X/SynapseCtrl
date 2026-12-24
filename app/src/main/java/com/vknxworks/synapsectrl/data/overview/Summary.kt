@@ -181,6 +181,6 @@ suspend fun loadHealth(client: SynapseClient, health: HealthChecker, status: com
     else runCatching { health.check(status.serverName, synapseOk = true, synapseDetail = client.server.displayUrl, forceLarge = force) }.getOrDefault(emptyList())
 
 /** True for errors that mean the server (or admin access) can't be used at all right now. */
-fun ApiError.isConnectionWide(): Boolean = this is ApiError.Unreachable || this is ApiError.Unauthorized || this is ApiError.NotAdmin ||
+fun ApiError.isConnectionWide(): Boolean = this is ApiError.Unreachable || this is ApiError.Unauthorized || this is ApiError.LoginLost || this is ApiError.NotAdmin ||
     this is ApiError.AdminApiUnavailable || this is ApiError.PinMismatch || this is ApiError.UntrustedCertificate ||
     this is ApiError.CleartextRefused || this is ApiError.Redirect || this is ApiError.NotSynapse

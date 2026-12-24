@@ -12,6 +12,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is ApiError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is ApiError.BadLogin -> context.getString(R.string.error_bad_login)
         is ApiError.Unauthorized -> context.getString(R.string.error_token)
+        is ApiError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)
         is ApiError.NotAdmin -> context.getString(R.string.error_not_admin)
         is ApiError.AdminApiUnavailable -> context.getString(R.string.error_admin_api, host, e.status)
         is ApiError.NoPasswordLogin -> context.getString(R.string.error_no_password_login, host)

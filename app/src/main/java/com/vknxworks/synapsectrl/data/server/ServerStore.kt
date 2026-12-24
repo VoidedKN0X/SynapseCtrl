@@ -1,27 +1,47 @@
 package com.vknxworks.synapsectrl.data.server
 
 import android.content.Context
-import android.util.Base64
-import com.vknxworks.synapsectrl.data.crypto.KeystoreAes
+import android.content.SharedPreferences
 import com.vknxworks.synapsectrl.data.lock.LockVault
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import javax.crypto.Cipher
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
+
+/** The [ServerStore] on the phone. */
+fun ServerStore(context: Context, vault: LockVault) = ServerStore(
+    context.getSharedPreferences("servers", Context.MODE_PRIVATE),
+    KeystoreCrypto,
+    object : Sealer {
+        override val isOpen get() = vault.isOpen
+        override fun isSealed(plain: String) = LockVault.isSealed(plain)
+        override fun seal(plain: String) = vault.seal(plain)
+        override fun open(sealed: String) = vault.open(sealed)
+    },
+    { vault.enabled },
+)
 
 /**
  * Saved servers and the active one. Server settings are plain JSON; access tokens are encrypted with an
- * AES-GCM key that lives in the Android Keystore and never leaves it (done directly, without an extra
- * crypto library). With the app lock on, every token is also sealed with the lock's vault key, so
+ * AES-GCM key that lives in the Android Keystore and never leaves it ([KeystoreCrypto]). With the app lock on, every token is also sealed with the lock's vault key, so
  * it can't be read while SynapseCtrl is locked. Nothing here is backed up or moved to another phone (see
  * data_extraction_rules).
  */
-class ServerStore(context: Context, private val vault: LockVault) {
-    private val sp = context.getSharedPreferences("servers", Context.MODE_PRIVATE)
+class ServerStore(
+    private val sp: SharedPreferences,
+    box: SecretBox,
+    private val lock: Sealer,
+    /**
+     * Whether tokens are sealed with the app lock (AppContainer sets it): with the lock on, unless
+     * background checks are on, because those have to sign in while SynapseCtrl is locked.
+     */
+    var sealPolicy: () -> Boolean,
+) {
+    private val texts = SavedTexts(box, lock)
+
+    // Before the list below is read: that sets it.
+    private var damagedList = false
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val listSerializer = ListSerializer(Server.serializer())
 
@@ -33,17 +53,27 @@ class ServerStore(context: Context, private val vault: LockVault) {
     )
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
 
+    /** There is a saved list of servers, but it can't be read. It is put aside, never written over. */
+    val damaged: Boolean get() = damagedList
+
     private fun load(): List<Server> = try {
         sp.getString(KEY_SERVERS, null)?.let { json.decodeFromString(listSerializer, it) } ?: emptyList()
     } catch (_: Exception) {
+        damagedList = true
         emptyList()
+    }
+
+    /** The first new list after one that couldn't be read: the old text stays, under another name. */
+    private fun SharedPreferences.Editor.keepDamaged() = apply {
+        if (damagedList) sp.getString(KEY_SERVERS, null)?.let { putString(KEY_SERVERS + "_unreadable_" + System.currentTimeMillis(), it) }
+        damagedList = false
     }
 
     @Synchronized
     fun save(server: Server) {
         val old = _servers.value
         val list = if (old.any { it.id == server.id }) old.map { if (it.id == server.id) server else it } else old + server
-        sp.edit().putString(KEY_SERVERS, json.encodeToString(listSerializer, list)).apply()
+        sp.edit().keepDamaged().putString(KEY_SERVERS, json.encodeToString(listSerializer, list)).apply()
         _servers.value = list
     }
 
@@ -69,59 +99,37 @@ class ServerStore(context: Context, private val vault: LockVault) {
         _activeId.value = id
     }
 
-    /** The token is empty while it's sealed and SynapseCtrl is locked. */
-    fun secrets(id: String): ServerSecrets = ServerSecrets(token = read(sp.getString(secretKey(id), null)))
+    /** The token is empty while it's sealed and SynapseCtrl is locked. [wait]: when it can't be opened, once more a moment later; off the main thread. */
+    fun secrets(id: String, wait: Boolean = false): ServerSecrets = when (val read = texts.read(sp.getString(secretKey(id), null), wait)) {
+        is Secret.Text -> ServerSecrets(token = read.value)
+        Secret.Locked -> ServerSecrets()
+        is Secret.Unreadable -> ServerSecrets(unreadable = true, busy = read.busy)
+    }
 
+    /** Throws when the token can't be saved (the secure storage failed, or SynapseCtrl is locked); what was saved before stays then. */
     @Synchronized
     fun saveSecrets(id: String, s: ServerSecrets) {
-        val seal = sealPolicy()
-        // Locked: the key isn't in memory, so nothing can be sealed. Keep what's stored rather than
-        // writing a token that isn't sealed (or losing it).
-        if (seal && !vault.isOpen) return
-        sp.edit().putString(secretKey(id), write(s.token, seal)).commit()
+        check(sp.edit().putString(secretKey(id), texts.write(s.token, sealPolicy())).commit()) { "not saved" }
     }
-
-    /**
-     * Whether tokens are sealed with the app lock (set by AppContainer): with the lock on, unless
-     * background checks are on, because those have to sign in while SynapseCtrl is locked.
-     */
-    var sealPolicy: () -> Boolean = { vault.enabled }
 
     /** The server's token is sealed and SynapseCtrl is locked, so nothing can sign in to it right now. */
-    fun sealedNow(id: String): Boolean {
-        if (vault.isOpen) return false
-        return LockVault.isSealed(decrypt(sp.getString(secretKey(id), null)))
-    }
-
-    private fun read(stored: String?): String {
-        val plain = decrypt(stored)
-        return if (LockVault.isSealed(plain)) vault.open(plain).orEmpty() else plain
-    }
-
-    /** Keystore-encrypted, and sealed with the app lock's key when [seal]. Null when it can't be sealed. */
-    private fun write(plain: String, seal: Boolean): String? {
-        if (plain.isEmpty()) return null
-        // Never fall back to a token that isn't sealed when it should be.
-        return encrypt(if (seal) vault.seal(plain) ?: return null else plain)
-    }
+    fun sealedNow(id: String): Boolean = !lock.isOpen && texts.read(sp.getString(secretKey(id), null)) == Secret.Locked
 
     /**
-     * Seals or unseals every saved token to match [seal] (the app lock was turned on or off). Only
-     * while unlocked; a sealed token that can't be opened stays as it is.
+     * Seals or unseals every saved token to match [seal] (the app lock was turned on or off), with a new Keystore key
+     * for those that have one from an earlier version. All or nothing: throws when one can't be written the other way
+     * now. A token that can't be opened any more stays as it is.
      */
     @Synchronized
     fun applySealing(seal: Boolean) {
         val edit = sp.edit()
+        var changed = false
         for ((key, value) in sp.all) {
             if (!key.startsWith("secret_") || value !is String) continue
-            val plain = decrypt(value)
-            val sealed = LockVault.isSealed(plain)
-            if (sealed == seal) continue
-            val clear = if (sealed) vault.open(plain) ?: continue else plain
-            if (clear.isEmpty()) continue
-            write(clear, seal)?.let { edit.putString(key, it) }
+            val now = texts.again(value, seal)
+            if (now != value) { edit.putString(key, now); changed = true }
         }
-        edit.commit()
+        if (changed) check(edit.commit()) { "not saved" }
     }
 
     /** Deletes every saved server and token ("Forgot PIN?"). */
@@ -134,37 +142,8 @@ class ServerStore(context: Context, private val vault: LockVault) {
 
     private fun secretKey(id: String) = "secret_${id}_token"
 
-    // --- Keystore AES-GCM ---
-
-    /** StrongBox for a new key when the phone has one; an existing key is kept (see [KeystoreAes]). */
-    private fun key(): SecretKey = KeystoreAes.key(KEY_ALIAS)
-
-    private fun encrypt(plain: String): String? {
-        if (plain.isEmpty()) return null
-        return try {
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.ENCRYPT_MODE, key())
-            Base64.encodeToString(c.iv + c.doFinal(plain.toByteArray()), Base64.NO_WRAP)
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    private fun decrypt(stored: String?): String {
-        if (stored.isNullOrEmpty()) return ""
-        return try {
-            val raw = Base64.decode(stored, Base64.NO_WRAP)
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw, 0, 12))
-            String(c.doFinal(raw, 12, raw.size - 12))
-        } catch (_: Exception) {
-            ""
-        }
-    }
-
     private companion object {
         const val KEY_SERVERS = "servers"
         const val KEY_ACTIVE = "active"
-        const val KEY_ALIAS = "synapsectrl_secrets"
     }
 }

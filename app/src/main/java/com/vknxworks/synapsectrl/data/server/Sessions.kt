@@ -5,6 +5,7 @@ import com.vknxworks.synapsectrl.data.api.ApiError
 import com.vknxworks.synapsectrl.data.api.ServerStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -107,12 +108,12 @@ class Sessions(
     fun backgroundClient(server: Server): SynapseClient = SynapseClient(
         server,
         baseHttp,
-        secrets = { store.secrets(server.id) },
+        secrets = { store.secrets(server.id, wait = true) },
         isReadOnly = { true },
     )
 
     private fun cachedSecrets(id: String): ServerSecrets =
-        secretCache[id] ?: store.secrets(id).also { if (it.token.isNotEmpty() && !locked.value) secretCache[id] = it }
+        secretCache[id] ?: store.secrets(id, wait = true).also { if (it.token.isNotEmpty() && !locked.value) secretCache[id] = it }
 
     /** The app locked: drop every decrypted token from memory. */
     fun forgetSecrets() = secretCache.clear()
@@ -127,16 +128,25 @@ class Sessions(
         }
         _connection.value = _connection.value.copy(loading = true)
         statusJob = scope.launch {
-            try {
-                val status = current.client.status()
-                if (status.version != current.server.version) {
-                    store.update(current.server.id) { it.copy(version = status.version) }
-                }
-                _connection.value = Connection(status = status, loading = false)
-            } catch (e: ApiError) {
-                _connection.value = _connection.value.copy(loading = false, error = e)
+            // The secure storage is sometimes busy right after the phone starts: asked again by itself for a while.
+            for (wait in listOf(2_000L, 10_000L, 60_000L, 0L)) {
+                val error = loadStatus(current) ?: break
+                if (wait == 0L || (error as? ApiError.LoginLost)?.busy != true) break
+                delay(wait)
             }
         }
+    }
+
+    private suspend fun loadStatus(current: ActiveServer): ApiError? = try {
+        val status = current.client.status()
+        if (status.version != current.server.version) {
+            store.update(current.server.id) { it.copy(version = status.version) }
+        }
+        _connection.value = Connection(status = status, loading = false)
+        null
+    } catch (e: ApiError) {
+        _connection.value = _connection.value.copy(loading = false, error = e)
+        e
     }
 
     /** A screen loaded the active server's status itself: share it, so the connection card stays current. */
@@ -148,13 +158,14 @@ class Sessions(
     /** A screen's request to the active server failed in a way that affects the whole connection. */
     fun reportError(serverId: String, e: ApiError) {
         if (active.value?.server?.id != serverId) return
-        val connectionWide = e is ApiError.Unreachable || e is ApiError.Unauthorized || e is ApiError.NotAdmin ||
+        val connectionWide = e is ApiError.Unreachable || e is ApiError.Unauthorized || e is ApiError.LoginLost || e is ApiError.NotAdmin ||
             e is ApiError.AdminApiUnavailable || e is ApiError.PinMismatch || e is ApiError.UntrustedCertificate ||
             e is ApiError.CleartextRefused || e is ApiError.Redirect || e is ApiError.NotSynapse
         if (!connectionWide) return
         _connection.value = _connection.value.copy(loading = false, error = e)
     }
 
+    /** Throws when the token can't be saved; nothing changed then. */
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.saveSecrets(saved.id, secrets)

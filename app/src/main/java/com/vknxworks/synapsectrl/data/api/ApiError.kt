@@ -31,6 +31,12 @@ sealed class ApiError(val detail: String? = null, val errcode: String? = null, c
     /** 401: the access token is unknown, logged out or expired (M_UNKNOWN_TOKEN, M_MISSING_TOKEN). */
     class Unauthorized(detail: String?, errcode: String?) : ApiError(detail, errcode)
 
+    /**
+     * The saved access token can't be opened on this phone (any more); nothing was sent. [busy]: the phone's secure
+     * storage didn't answer, so trying again can help.
+     */
+    class LoginLost(val busy: Boolean) : ApiError(null, null)
+
     /** Signed in, but the account isn't a Synapse server admin, so the admin API refuses it. */
     class NotAdmin : ApiError(null, "M_FORBIDDEN")
 

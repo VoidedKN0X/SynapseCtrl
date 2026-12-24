@@ -56,7 +56,13 @@ data class Server(
 }
 
 /** The access token for one server. Persisted encrypted by [ServerStore]. */
-data class ServerSecrets(val token: String = "") {
+data class ServerSecrets(
+    val token: String = "",
+    /** There is a saved token, but it can't be opened on this phone now; [token] is empty. */
+    val unreadable: Boolean = false,
+    /** That is only because the phone's secure storage didn't answer, so it may open soon. */
+    val busy: Boolean = false,
+) {
     /** Never prints the token, should this object end up in a log or error message. */
     override fun toString(): String = "ServerSecrets(redacted)"
 }

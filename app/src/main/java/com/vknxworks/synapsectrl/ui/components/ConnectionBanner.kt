@@ -45,7 +45,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
     val server = active?.server ?: return
     val error = connection.error ?: return
 
-    val needsSetup = error is ApiError.PinMismatch || error is ApiError.Unauthorized ||
+    val needsSetup = error is ApiError.PinMismatch || error is ApiError.Unauthorized || (error is ApiError.LoginLost && !error.busy) ||
         error is ApiError.UntrustedCertificate || error is ApiError.Redirect || error is ApiError.CleartextRefused ||
         error is ApiError.NotAdmin || error is ApiError.AdminApiUnavailable
     Surface(
@@ -74,7 +74,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                             stringResource(
                                 when (error) {
                                     is ApiError.PinMismatch, is ApiError.UntrustedCertificate -> R.string.check_again
-                                    is ApiError.Unauthorized -> R.string.sign_in_again
+                                    is ApiError.Unauthorized, is ApiError.LoginLost -> R.string.sign_in_again
                                     else -> R.string.edit_server
                                 },
                             ),

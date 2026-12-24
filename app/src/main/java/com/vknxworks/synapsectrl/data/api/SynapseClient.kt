@@ -263,7 +263,9 @@ class SynapseClient(
         if (write && isReadOnly()) throw ApiError.ReadOnly()
         if (auth) awaitUnlocked()
         if (write && !WriteGuard.check()) throw ApiError.Cancelled()
-        val token = if (auth) secrets().token else ""
+        val saved = if (auth) secrets() else ServerSecrets()
+        if (saved.unreadable) throw ApiError.LoginLost(saved.busy)
+        val token = saved.token
         if (auth && token.isEmpty()) throw ApiError.Unauthorized(null, "M_MISSING_TOKEN")
         return withContext(Dispatchers.IO) {
             val requestBody = when {
