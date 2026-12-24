@@ -2,6 +2,19 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.1 (2026-12-24)
+
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up Synapse server. A build like the released one, updated from 1.12.0 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused; turned on its side and back, a page kept what was typed on it. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server, and SynapseCtrl asked to sign in again, which then worked; until then nothing went to the server. Not tried with SynapseCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Synapse server, and the new pages in Dutch, German and French.
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. SynapseCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your servers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- **A saved access token that can't be opened is never thrown away.** It stays exactly as it was saved until you sign in again, and nothing is sent to the server without it.
+- Turning the phone no longer empties what you were typing on a page.
+
+### Security
+- New keys for the PIN and your access token are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v1.12.0 (2026-12-22)
 
 Checked on a phone (Android 16) against a stand-in Synapse server: every tab in English, Dutch, French and German, light and dark, at large text and in landscape; installed over 1.11.3 with a server set up, which was still there afterwards.
