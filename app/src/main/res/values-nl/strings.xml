@@ -70,8 +70,9 @@
     <string name="edit_server">Adres of aanmelding wijzigen</string>
     <string name="remove_server">Server verwijderen</string>
     <string name="remove_server_title">%1$s verwijderen?</string>
-    <string name="remove_server_body">SynapseCtrl meldt zijn toegangstoken af op de server (zodat het daar ook niet meer werkt), vergeet daarna deze server en wist het token van de telefoon. Verder verandert er niets op de server.</string>
+    <string name="remove_server_body">SynapseCtrl vergeet deze server en wist het toegangstoken van de telefoon, en meldt dat token daarna af op de server, zodat het daar ook niet meer werkt. Verder verandert er niets op de server.</string>
     <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
+    <string name="remove_aside_left">%1$s is verwijderd. Een beschadigd bestand waar eerdere aanmeldingen in kunnen staan, kon niet gewist worden. Het staat nog op deze telefoon, met de aanmeldingen versleuteld.</string>
     <string name="read_only_mode">Alleen-lezenmodus</string>
     <string name="read_only_mode_subtitle">Verberg elke actie die iets op deze server verandert, en weiger er een te versturen</string>
     <string name="connection_problem">Verbindingsprobleem</string>

@@ -75,8 +75,9 @@
     <string name="edit_server">Change address or sign-in</string>
     <string name="remove_server">Remove server</string>
     <string name="remove_server_title">Remove %1$s?</string>
-    <string name="remove_server_body">SynapseCtrl logs its access token out on the server (so it stops working there too), then forgets this server and deletes the token from the phone. Nothing else changes on the server.</string>
+    <string name="remove_server_body">SynapseCtrl forgets this server and deletes its access token from the phone, then logs that token out on the server, so it stops working there too. Nothing else changes on the server.</string>
     <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
+    <string name="remove_aside_left">%1$s was removed. A damaged file that may hold earlier logins couldn\'t be deleted. It\'s still on this phone, with the logins encrypted.</string>
     <string name="read_only_mode">Read-only mode</string>
     <string name="read_only_mode_subtitle">Hide every action that changes something on this server, and refuse to send one</string>
     <string name="connection_problem">Connection problem</string>

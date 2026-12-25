@@ -110,9 +110,12 @@ class ServerStore(
         save(transform(current))
     }
 
-    /** Throws when that can't be saved; the server and its login are still there then. */
+    /**
+     * Throws when that can't be saved; the server and its login are still there then. With the last one everything that was
+     * set aside goes too, because its login may be in there. False when some of that is left.
+     */
     @Synchronized
-    fun remove(id: String) {
+    fun remove(id: String): Boolean {
         val list = _servers.value.filterNot { it.id == id }
         val before = sp.all.filterKeys { it == KEY_SERVERS || it == secretKey(id) }
         val edit = sp.edit()
@@ -130,6 +133,16 @@ class ServerStore(
         }
         _servers.value = list
         if (_activeId.value == id) setActive(list.firstOrNull()?.id)
+        return list.isNotEmpty() || dropAsides()
+    }
+
+    /** Also the logins of a list that couldn't be read: they stayed under their own names. */
+    private fun dropAsides(): Boolean {
+        val old = sp.all.keys.filter { it.startsWith(KEY_SERVERS + "_unreadable_") || it.startsWith("secret_") }
+        val edit = sp.edit()
+        old.forEach { edit.remove(it) }
+        val gone = old.isEmpty() || edit.commit()
+        return (twice == null || twice.dropAsides()) && gone
     }
 
     fun setActive(id: String?) {

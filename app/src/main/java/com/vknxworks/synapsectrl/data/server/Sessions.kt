@@ -26,6 +26,9 @@ class ActiveServer(val server: Server, val client: SynapseClient)
 /** Whether removing a server also logged its access token out on the server. */
 enum class LogoutResult { LOGGED_OUT, FAILED, NOTHING }
 
+/** A server was removed. [asideLeft]: something damaged that was set aside, maybe with its token, couldn't be deleted. */
+class Removed(val logout: LogoutResult, val asideLeft: Boolean = false)
+
 /** The active server's last status: what it runs, who's signed in, and whether it can be reached right now. */
 data class Connection(
     val status: ServerStatus? = null,
@@ -182,16 +185,16 @@ class Sessions(
     /**
      * Removes a server: forgets it and its access token on this phone, then logs that token out at the server (POST
      * /_matrix/client/v3/logout) so it stops working there too. Removing doesn't need the server to answer;
-     * [LogoutResult] says whether the token was logged out. Throws when it can't be deleted here: nothing changed then,
+     * [Removed] says whether the token was logged out. Throws when it can't be deleted here: nothing changed then,
      * and the server wasn't told.
      */
-    suspend fun remove(id: String): LogoutResult {
-        val server = store.servers.value.firstOrNull { it.id == id } ?: return LogoutResult.NOTHING
+    suspend fun remove(id: String): Removed {
+        val server = store.servers.value.firstOrNull { it.id == id } ?: return Removed(LogoutResult.NOTHING)
         val secrets = if (store.sealedNow(id)) null else cachedSecrets(id)
-        store.remove(id)
+        val all = store.remove(id)
         secretCache.remove(id)
-        if (secrets == null) return LogoutResult.FAILED
-        return try {
+        if (secrets == null) return Removed(LogoutResult.FAILED, asideLeft = !all)
+        val logout = try {
             SynapseClient(server, baseHttp, secrets).logout()
             LogoutResult.LOGGED_OUT
         } catch (e: ApiError.Unauthorized) {
@@ -200,6 +203,7 @@ class Sessions(
         } catch (e: Exception) {
             LogoutResult.FAILED
         }
+        return Removed(logout, asideLeft = !all)
     }
 
     /** Logs out a token that's no longer saved (replaced by signing in again). Best effort. */

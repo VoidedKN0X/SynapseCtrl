@@ -199,6 +199,33 @@ class ServerStoreTest {
         assertTrue(start().servers.value.isEmpty())
         assertEquals("", start().secrets("a").token)
     }
+
+    /** What was set aside may hold the login of one that was removed: it goes with the last one, not before. */
+    @Test fun theLastOneTakesWhatWasSetAsideAlong() {
+        start()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        s.saveSecrets("b", ServerSecrets(token = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", userId = "@alice:example.org"))
+        s.save(Server(id = "c", name = "New", url = "https://other.example.org", userId = "@alice:example.org"))
+        fun asides() = copy.parentFile!!.list()!!.count { ".unreadable-" in it } + xml.parentFile!!.list()!!.count { ".unreadable-" in it }
+        assertTrue(asides() > 0)
+        assertTrue(s.remove("b"))
+        assertTrue("one is left", asides() > 0)
+        assertTrue(s.remove("c"))
+        assertEquals(0, asides())
+    }
+
+    @Test fun theLastOneTakesTheLoginsOfADamagedListAlong() {
+        map["servers"] = "not a list"
+        val s = start()
+        assertTrue(s.damaged)
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", userId = "@alice:example.org"))
+        assertTrue(map.keys.any { "_unreadable_" in it } && map.keys.any { it.startsWith("secret_a_") })
+        s.remove("b")
+        assertEquals(emptyList<String>(), map.keys.filter { "_unreadable_" in it || it.startsWith("secret_") })
+    }
 }
 
 private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPreferences {

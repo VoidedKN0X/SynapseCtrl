@@ -70,8 +70,9 @@
     <string name="edit_server">Modifier l\'adresse ou la connexion</string>
     <string name="remove_server">Supprimer le serveur</string>
     <string name="remove_server_title">Supprimer %1$s ?</string>
-    <string name="remove_server_body">SynapseCtrl déconnecte son jeton d\'accès sur le serveur (il cesse donc aussi de fonctionner là-bas), puis oublie ce serveur et supprime le jeton du téléphone. Rien d\'autre ne change sur le serveur.</string>
+    <string name="remove_server_body">SynapseCtrl oublie ce serveur et supprime son jeton d\'accès du téléphone, puis déconnecte ce jeton sur le serveur : il cesse donc aussi de fonctionner là-bas. Rien d\'autre ne change sur le serveur.</string>
     <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
+    <string name="remove_aside_left">%1$s a été supprimé. Un fichier endommagé qui peut contenir d\'anciennes connexions n\'a pas pu être supprimé. Il est encore sur ce téléphone, les connexions y sont chiffrées.</string>
     <string name="read_only_mode">Mode lecture seule</string>
     <string name="read_only_mode_subtitle">Masquer toute action qui modifie quelque chose sur ce serveur, et refuser de l\'envoyer</string>
     <string name="connection_problem">Problème de connexion</string>

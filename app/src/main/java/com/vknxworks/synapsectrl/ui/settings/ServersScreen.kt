@@ -130,7 +130,12 @@ fun ServersScreen() {
                             return@launch
                         }
                         c.forgetServer(server.id)
-                        if (result == LogoutResult.FAILED) {
+                        if (result.asideLeft) {
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, context.getString(R.string.remove_aside_left, server.name), Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        if (result.logout == LogoutResult.FAILED) {
                             withContext(Dispatchers.Main) {
                                 Toast.makeText(context, context.getString(R.string.logout_failed, server.name), Toast.LENGTH_LONG).show()
                             }
