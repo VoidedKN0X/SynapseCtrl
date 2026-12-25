@@ -268,23 +268,23 @@ class SynapseClient(
         val token = saved.token
         if (auth && token.isEmpty()) throw ApiError.Unauthorized(null, "M_MISSING_TOKEN")
         return withContext(Dispatchers.IO) {
-            val requestBody = when {
+            // Everything but a GET goes out once: the library would send it again when the connection ends before the answer.
+            val once = when {
                 method == "GET" -> null
-                body == null -> ByteArray(0).toRequestBody(null)
-                else -> ApiJson.encodeToString(JsonElement.serializer(), body).toByteArray(Charsets.UTF_8).toRequestBody(JSON_TYPE)
+                body == null -> Once()
+                else -> Once(ApiJson.encodeToString(JsonElement.serializer(), body).toByteArray(Charsets.UTF_8).toRequestBody(JSON_TYPE))
             }
             val request = Request.Builder()
                 .url(url(api, segments, query))
-                .method(method, requestBody)
+                .method(method, once)
                 .header("Accept", "application/json")
                 .apply { if (auth) header("Authorization", "Bearer $token") }
                 .build()
-            val response = try {
-                http.newCall(request).execute()
+            try {
+                http.newCall(request).execute().use { parse(it, api) }
             } catch (e: IOException) {
-                throw ApiError.fromIo(e)
+                throw if (write && once?.sent == true && (e !is ApiError || e is ApiError.Unreachable)) ApiError.NoAnswer(e) else ApiError.fromIo(e)
             }
-            response.use { parse(it, api) }
         }
     }
 

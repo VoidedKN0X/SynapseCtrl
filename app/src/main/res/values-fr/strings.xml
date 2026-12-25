@@ -81,6 +81,7 @@
     <string name="setup_not_saved">La connexion fonctionne, mais le stockage sécurisé du téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="servers_damaged">La liste des serveurs enregistrée sur ce téléphone est illisible : elle est endommagée ou a été écrite par une version plus récente de SynapseCtrl. Elle reste enregistrée si vous ajoutez des serveurs ici. Si vous avez installé une ancienne version, mettez d\'abord SynapseCtrl à jour.</string>
     <string name="error_unreachable">Impossible de joindre %1$s. Vérifiez l\'adresse et que votre téléphone est sur un réseau qui peut l\'atteindre.</string>
+    <string name="error_no_answer">%1$s n\'a pas répondu, on ne sait donc pas si cela a été fait. Actualisez et regardez d\'abord.</string>
     <string name="error_untrusted_cert">Le certificat de %1$s n\'est pas approuvé.</string>
     <string name="error_pin_mismatch">%1$s présente un autre certificat que celui que vous avez approuvé. SynapseCtrl a arrêté de se connecter pour protéger votre jeton d\'accès.</string>
     <string name="error_bad_login">Nom d\'utilisateur ou mot de passe incorrect, ou le serveur a refusé la connexion.</string>
@@ -361,6 +362,8 @@
     <string name="notice_progress">Envoi %1$d sur %2$d…</string>
     <string name="notice_sent_all">Avis envoyé à %1$d utilisateurs</string>
     <string name="notice_sent_some">Envoyé à %1$d utilisateurs sur %2$d. %3$s</string>
+    <string name="notice_no_answer">%1$s n\'a pas répondu, on ne sait donc pas si l\'avis a été envoyé. L\'utilisateur l\'a peut-être reçu.</string>
+    <string name="notice_unknown">%1$d l\'a peut-être reçu : le serveur n\'a pas répondu.</string>
     <string name="ev_report">Nouveaux signalements d\'événements</string>
     <string name="ev_report_sub">Quelqu\'un sur votre serveur a signalé un message</string>
     <string name="ev_health">Vérification de santé en échec</string>

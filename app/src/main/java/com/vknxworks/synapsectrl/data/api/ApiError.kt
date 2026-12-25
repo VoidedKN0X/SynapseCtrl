@@ -19,6 +19,9 @@ sealed class ApiError(val detail: String? = null, val errcode: String? = null, c
     /** No route, DNS failure, refused or timed out. */
     class Unreachable(cause: Throwable?) : ApiError(null, null, cause)
 
+    /** A change went out and no answer came: it isn't known whether the server carried it out. */
+    class NoAnswer(cause: Throwable?) : ApiError(null, null, cause)
+
     /** The certificate isn't trusted by the phone and hasn't been pinned. */
     class UntrustedCertificate(cause: Throwable?) : ApiError(null, null, cause)
 

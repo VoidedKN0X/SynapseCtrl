@@ -81,6 +81,7 @@
     <string name="setup_not_saved">Die Anmeldung funktioniert, aber der sichere Speicher des Telefons konnte sie nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
     <string name="servers_damaged">Die auf diesem Telefon gespeicherte Serverliste kann nicht gelesen werden: Sie ist beschädigt oder stammt von einer neueren Version von SynapseCtrl. Sie bleibt gespeichert, wenn du hier Server hinzufügst. Falls du eine ältere Version installiert hast, aktualisiere zuerst SynapseCtrl.</string>
     <string name="error_unreachable">%1$s ist nicht erreichbar. Prüfe die Adresse und ob dein Smartphone in einem Netzwerk ist, das ihn erreichen kann.</string>
+    <string name="error_no_answer">%1$s hat nicht geantwortet. Ob das ausgeführt wurde, ist nicht bekannt. Aktualisiere und sieh zuerst nach.</string>
     <string name="error_untrusted_cert">Dem Zertifikat von %1$s wird nicht vertraut.</string>
     <string name="error_pin_mismatch">%1$s zeigt ein anderes Zertifikat als das, dem du vertraut hast. SynapseCtrl hat die Verbindung gestoppt, um dein Zugriffstoken zu schützen.</string>
     <string name="error_bad_login">Falscher Benutzername oder falsches Passwort, oder der Server hat die Anmeldung abgelehnt.</string>
@@ -361,6 +362,8 @@
     <string name="notice_progress">Sende %1$d von %2$d…</string>
     <string name="notice_sent_all">Hinweis an %1$d Benutzer gesendet</string>
     <string name="notice_sent_some">An %1$d von %2$d Benutzern gesendet. %3$s</string>
+    <string name="notice_no_answer">%1$s hat nicht geantwortet. Ob der Hinweis gesendet wurde, ist nicht bekannt. Der Benutzer hat ihn vielleicht bekommen.</string>
+    <string name="notice_unknown">%1$d hat ihn vielleicht bekommen: Der Server hat nicht geantwortet.</string>
     <string name="ev_report">Neue Ereignismeldungen</string>
     <string name="ev_report_sub">Jemand auf deinem Server hat eine Nachricht gemeldet</string>
     <string name="ev_health">Zustandsprüfung schlägt fehl</string>

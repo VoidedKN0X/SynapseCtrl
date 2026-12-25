@@ -8,6 +8,7 @@ import com.vknxworks.synapsectrl.data.api.ApiError
 fun errorMessage(context: Context, e: Throwable, host: String): String {
     val base = when (e) {
         is ApiError.Unreachable -> context.getString(R.string.error_unreachable, host)
+        is ApiError.NoAnswer -> context.getString(R.string.error_no_answer, host)
         is ApiError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is ApiError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is ApiError.BadLogin -> context.getString(R.string.error_bad_login)

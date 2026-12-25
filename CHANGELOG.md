@@ -2,6 +2,14 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.2 (2026-12-25)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A change is sent once.** When Synapse had taken a request and the connection broke before its answer, SynapseCtrl's network library sent the request again by itself. A server notice could then arrive several times. Now every change goes out once: notices, users, rooms, media, registration tokens and settings.
+- **No answer is no longer shown as "Can't reach the server".** When a change went out and no answer came, SynapseCtrl says that it isn't known whether it was done. After a notice to everyone it says how many users may have got it.
+
 ## v1.12.1 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Synapse server. A build like the released one, updated from 1.12.0 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused; turned on its side and back, a page kept what was typed on it. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server, and SynapseCtrl asked to sign in again, which then worked; until then nothing went to the server. Not tried with SynapseCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Synapse server, and the new pages in Dutch, German and French.

@@ -122,7 +122,12 @@ fun ServerNoticeScreen(initialUser: String) {
                 val message = text.trim()
                 actions.run(null) {
                     if (target != null) {
-                        client.sendServerNotice(target, message)
+                        try {
+                            client.sendServerNotice(target, message)
+                        } catch (e: ApiError.NoAnswer) {
+                            actions.say(context.getString(R.string.notice_no_answer, server?.host.orEmpty()))
+                            return@run
+                        }
                         actions.say(context.getString(R.string.notice_sent_one, target))
                     } else {
                         // Every active local user, one notice each.
@@ -134,12 +139,16 @@ fun ServerNoticeScreen(initialUser: String) {
                             from = page.nextToken
                         } while (from != null)
                         var sent = 0
+                        var unknown = 0
                         var firstError: ApiError? = null
                         all.forEachIndexed { i, id ->
                             progress = context.getString(R.string.notice_progress, i + 1, all.size)
                             try {
                                 client.sendServerNotice(id, message)
                                 sent++
+                            } catch (e: ApiError.NoAnswer) {
+                                // Sent again it could arrive twice.
+                                unknown++
                             } catch (e: ApiError) {
                                 if (firstError == null) firstError = e
                                 // Server notices not enabled: every other one would fail the same way.
@@ -149,8 +158,14 @@ fun ServerNoticeScreen(initialUser: String) {
                         progress = null
                         val err = firstError
                         actions.say(
-                            if (err == null) context.getString(R.string.notice_sent_all, sent)
-                            else context.getString(R.string.notice_sent_some, sent, all.size, errorMessage(context, err, server?.host.orEmpty())),
+                            if (err == null && unknown == 0) context.getString(R.string.notice_sent_all, sent)
+                            else context.getString(
+                                R.string.notice_sent_some, sent, all.size,
+                                listOfNotNull(
+                                    if (unknown > 0) context.getString(R.string.notice_unknown, unknown) else null,
+                                    err?.let { errorMessage(context, it, server?.host.orEmpty()) },
+                                ).joinToString(" "),
+                            ),
                         )
                     }
                     text = ""

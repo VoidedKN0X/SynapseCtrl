@@ -81,6 +81,7 @@
     <string name="setup_not_saved">De aanmelding werkt, maar de beveiligde opslag van de telefoon kon ze niet bewaren. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
     <string name="servers_damaged">De lijst met servers op deze telefoon kan niet worden gelezen: hij is beschadigd of geschreven door een nieuwere versie van SynapseCtrl. Hij blijft bewaard als je hier servers toevoegt. Heb je een oudere versie geïnstalleerd, werk SynapseCtrl dan eerst bij.</string>
     <string name="error_unreachable">Kan %1$s niet bereiken. Controleer het adres en of je telefoon op een netwerk zit dat de server kan bereiken.</string>
+    <string name="error_no_answer">%1$s gaf geen antwoord, dus het is niet bekend of dit gedaan is. Ververs en kijk eerst.</string>
     <string name="error_untrusted_cert">Het certificaat van %1$s wordt niet vertrouwd.</string>
     <string name="error_pin_mismatch">%1$s toont een ander certificaat dan het certificaat dat je vertrouwde. SynapseCtrl verbindt niet meer, om je toegangstoken te beschermen.</string>
     <string name="error_bad_login">Verkeerde gebruikersnaam of verkeerd wachtwoord, of de server weigerde de aanmelding.</string>
@@ -361,6 +362,8 @@
     <string name="notice_progress">%1$d van %2$d versturen…</string>
     <string name="notice_sent_all">Serverbericht verstuurd naar %1$d gebruikers</string>
     <string name="notice_sent_some">Verstuurd naar %1$d van %2$d gebruikers. %3$s</string>
+    <string name="notice_no_answer">%1$s gaf geen antwoord, dus het is niet bekend of het bericht verstuurd is. De gebruiker kan het gekregen hebben.</string>
+    <string name="notice_unknown">%1$d kan het gekregen hebben: de server gaf geen antwoord.</string>
     <string name="ev_report">Nieuwe gerapporteerde berichten</string>
     <string name="ev_report_sub">Iemand op je server heeft een bericht gerapporteerd</string>
     <string name="ev_health">Gezondheidscontrole faalt</string>

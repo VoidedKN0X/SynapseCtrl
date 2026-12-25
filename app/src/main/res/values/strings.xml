@@ -86,6 +86,7 @@
     <string name="setup_not_saved">The sign-in works, but the phone\'s secure storage couldn\'t save it. Nothing was changed. Try again, or restart the phone first.</string>
     <string name="servers_damaged">The list of servers saved on this phone can\'t be read: it is damaged, or was written by a newer version of SynapseCtrl. It stays saved when you add servers here. If you installed an older version, update SynapseCtrl first.</string>
     <string name="error_unreachable">Can\'t reach %1$s. Check the address and that your phone is on a network that can reach it.</string>
+    <string name="error_no_answer">%1$s gave no answer, so it isn\'t known whether this was done. Refresh and look first.</string>
     <string name="error_untrusted_cert">The certificate of %1$s isn\'t trusted.</string>
     <string name="error_pin_mismatch">%1$s presents a different certificate from the one you trusted. SynapseCtrl stopped connecting to protect your access token.</string>
     <string name="error_bad_login">Wrong username or password, or the server refused the login.</string>
@@ -382,6 +383,8 @@
     <string name="notice_progress">Sending %1$d of %2$d…</string>
     <string name="notice_sent_all">Notice sent to %1$d users</string>
     <string name="notice_sent_some">Sent to %1$d of %2$d users. %3$s</string>
+    <string name="notice_no_answer">%1$s gave no answer, so it isn\'t known whether the notice was sent. The user may have got it.</string>
+    <string name="notice_unknown">%1$d may have got it: the server gave no answer.</string>
     <!-- Notifications -->
     <string name="nt_title_server" translatable="false">%1$s: %2$s</string>
     <string name="ev_report">New event reports</string>
