@@ -151,6 +151,7 @@
     <string name="lock_pin_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
     <string name="lock_save_failed">De pincode kon niet opgeslagen worden. Probeer opnieuw.</string>
+    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van SynapseCtrl in de instellingen van Android.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
@@ -842,4 +843,13 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_neo">Word wakker, Neo… 🐇</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

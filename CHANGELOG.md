@@ -9,6 +9,9 @@ Not checked on a phone yet.
 ### Fixed
 - **A change is sent once.** When Synapse had taken a request and the connection broke before its answer, SynapseCtrl's network library sent the request again by itself. A server notice could then arrive several times. Now every change goes out once: notices, users, rooms, media, registration tokens and settings.
 - **No answer is no longer shown as "Can't reach the server".** When a change went out and no answer came, SynapseCtrl says that it isn't known whether it was done. After a notice to everyone it says how many users may have got it.
+- **A damaged file can no longer turn the app lock off.** Android reads such a file as empty, and SynapseCtrl then took it for "no PIN was ever set". The lock now has a second copy. If neither can be read, SynapseCtrl stays locked and offers the reset with the phone's own screen lock.
+- **Settings that can't be read are no longer taken for the standard ones.** SynapseCtrl says so, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks pause.
+- **The list of servers and their logins is kept twice.** When neither copy can be read, SynapseCtrl says so and can look again, and adding a server puts the damaged files aside instead of writing over them.
 
 ## v1.12.1 (2026-12-24)
 

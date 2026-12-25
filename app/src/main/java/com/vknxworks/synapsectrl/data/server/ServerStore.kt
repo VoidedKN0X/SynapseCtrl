@@ -3,15 +3,17 @@ package com.vknxworks.synapsectrl.data.server
 import android.content.Context
 import android.content.SharedPreferences
 import com.vknxworks.synapsectrl.data.lock.LockVault
+import com.vknxworks.synapsectrl.data.lock.TwicePrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import java.io.IOException
 
 /** The [ServerStore] on the phone. */
 fun ServerStore(context: Context, vault: LockVault) = ServerStore(
-    context.getSharedPreferences("servers", Context.MODE_PRIVATE),
+    TwicePrefs.of(context, "servers"),
     KeystoreCrypto,
     object : Sealer {
         override val isOpen get() = vault.isOpen
@@ -25,7 +27,7 @@ fun ServerStore(context: Context, vault: LockVault) = ServerStore(
 /**
  * Saved servers and the active one. Server settings are plain JSON; access tokens are encrypted with an
  * AES-GCM key that lives in the Android Keystore and never leaves it ([KeystoreCrypto]). With the app lock on, every token is also sealed with the lock's vault key, so
- * it can't be read while SynapseCtrl is locked. Nothing here is backed up or moved to another phone (see
+ * it can't be read while SynapseCtrl is locked. On the phone all of it is kept twice ([TwicePrefs]). Nothing here is backed up or moved to another phone (see
  * data_extraction_rules).
  */
 class ServerStore(
@@ -39,6 +41,7 @@ class ServerStore(
     var sealPolicy: () -> Boolean,
 ) {
     private val texts = SavedTexts(box, lock)
+    private val twice = sp as? TwicePrefs
 
     // Before the list below is read: that sets it.
     private var damagedList = false
@@ -48,15 +51,38 @@ class ServerStore(
     private val _servers = MutableStateFlow(load())
     val servers: StateFlow<List<Server>> = _servers.asStateFlow()
 
-    private val _activeId = MutableStateFlow(
-        sp.getString(KEY_ACTIVE, null)?.takeIf { id -> _servers.value.any { it.id == id } } ?: _servers.value.firstOrNull()?.id,
-    )
+    private val _activeId = MutableStateFlow(savedActive())
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
 
     /** There is a saved list of servers, but it can't be read. It is put aside, never written over. */
     val damaged: Boolean get() = damagedList
 
-    private fun load(): List<Server> = try {
+    private fun savedActive() = sp.getString(KEY_ACTIVE, null)?.takeIf { id -> _servers.value.any { it.id == id } } ?: _servers.value.firstOrNull()?.id
+
+    /** Neither of the two files could be read. [readAgain] may help. */
+    val unread: Boolean get() = twice?.unreadable == true
+
+    /** Looks at both files again. True when the servers are back. */
+    @Synchronized
+    fun readAgain(): Boolean {
+        if (!unread || twice?.reload() != true) return false
+        damagedList = false
+        _servers.value = load()
+        _activeId.value = savedActive()
+        return true
+    }
+
+    /** Before the first server after [unread] is saved: the old files are put aside, or nothing is saved. */
+    private fun makeRoom() {
+        if (!unread || readAgain()) return
+        if (twice?.startNew() != true) throw IOException("the old list can't be put aside")
+        damagedList = false
+    }
+
+    private fun load(): List<Server> = if (unread) {
+        damagedList = true
+        emptyList()
+    } else try {
         sp.getString(KEY_SERVERS, null)?.let { json.decodeFromString(listSerializer, it) } ?: emptyList()
     } catch (_: Exception) {
         damagedList = true
@@ -71,6 +97,7 @@ class ServerStore(
 
     @Synchronized
     fun save(server: Server) {
+        makeRoom()
         val old = _servers.value
         val list = if (old.any { it.id == server.id }) old.map { if (it.id == server.id) server else it } else old + server
         sp.edit().keepDamaged().putString(KEY_SERVERS, json.encodeToString(listSerializer, list)).apply()
@@ -109,6 +136,7 @@ class ServerStore(
     /** Throws when the token can't be saved (the secure storage failed, or SynapseCtrl is locked); what was saved before stays then. */
     @Synchronized
     fun saveSecrets(id: String, s: ServerSecrets) {
+        makeRoom()
         check(sp.edit().putString(secretKey(id), texts.write(s.token, sealPolicy())).commit()) { "not saved" }
     }
 
@@ -132,10 +160,11 @@ class ServerStore(
         if (changed) check(edit.commit()) { "not saved" }
     }
 
-    /** Deletes every saved server and token ("Forgot PIN?"). */
+    /** Deletes every saved server and token ("Forgot PIN?"). Throws when something is left. */
     @Synchronized
     fun removeAll() {
-        sp.edit().clear().commit()
+        check(if (twice != null) twice.forget() else sp.edit().clear().commit()) { "not everything could be deleted" }
+        damagedList = false
         _servers.value = emptyList()
         _activeId.value = null
     }

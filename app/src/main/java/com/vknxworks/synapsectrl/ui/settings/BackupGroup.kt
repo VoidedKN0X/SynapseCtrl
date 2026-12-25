@@ -48,7 +48,7 @@ fun BackupGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = runCatching {
-                val text = SettingsBackups.export(c.settings.current(), c.notifySettings.current(), BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val text = SettingsBackups.export(c.settings.saved() ?: throw IOException("can't be read"), c.notifySettings.savedNow() ?: throw IOException("can't be read"), BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException()
                 }

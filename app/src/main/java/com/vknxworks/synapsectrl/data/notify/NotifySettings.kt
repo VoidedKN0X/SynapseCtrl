@@ -4,17 +4,18 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.vknxworks.synapsectrl.R
-import com.vknxworks.synapsectrl.data.settings.appDataStore
+import com.vknxworks.synapsectrl.data.settings.SafePrefs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * Things SynapseCtrl can notify about, from its own background checks (Synapse can't push).
@@ -50,7 +51,7 @@ data class NotifySettings(
     }
 }
 
-class NotifySettingsRepository(private val context: Context, scope: CoroutineScope) {
+class NotifySettingsRepository(context: Context, private val safe: SafePrefs, scope: CoroutineScope) {
     private object K {
         val polling = booleanPreferencesKey("notify_polling")
         val interval = intPreferencesKey("notify_interval")
@@ -62,15 +63,26 @@ class NotifySettingsRepository(private val context: Context, scope: CoroutineSco
     /** A copy of [NotifySettings.polling] that can be read without waiting, for the password sealing. */
     private val mirror = context.getSharedPreferences("notify_mirror", Context.MODE_PRIVATE)
 
-    val settings: StateFlow<NotifySettings> = context.appDataStore.data
+    val settings: StateFlow<NotifySettings> = safe.dataOrCautious
         .map { it.toSettings() }
         .stateIn(scope, SharingStarted.Eagerly, NotifySettings(polling = pollingNow()))
 
     /** Whether background checks are on, read straight away (it decides whether passwords are sealed). */
     fun pollingNow(): Boolean = mirror.getBoolean("polling", false)
 
-    /** The saved settings, read directly (for the background worker, before the flow has a value). */
-    suspend fun current(): NotifySettings = context.appDataStore.data.first().toSettings()
+    /** The saved settings, read directly (for the background worker, before the flow has a value). Unreadable: checks and push off. */
+    suspend fun current(): NotifySettings = safe.dataOrCautious.first().toSettings()
+
+    /** The saved settings only: this waits while they can't be read, so nothing is switched off for that. */
+    val saved: Flow<NotifySettings> = safe.data.map { it.toSettings() }
+
+    /** The saved settings, or null while they can't be read. */
+    suspend fun savedNow(): NotifySettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
+
+    init {
+        // The copy follows, also after "Start over" or when the app ended between the two.
+        scope.launch { saved.collect { if (it.polling != pollingNow()) mirror.edit().putBoolean("polling", it.polling).commit() } }
+    }
 
     private fun Preferences.toSettings() = NotifySettings(
         polling = this[K.polling] ?: false,
@@ -83,7 +95,7 @@ class NotifySettingsRepository(private val context: Context, scope: CoroutineSco
 
     suspend fun update(transform: (NotifySettings) -> NotifySettings) {
         var polling = false
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.polling] = s.polling
             p[K.interval] = s.intervalMinutes

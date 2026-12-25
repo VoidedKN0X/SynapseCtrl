@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.synapsectrl.R
@@ -15,9 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
 
 /** App-wide preferences (not per server). Server settings and passwords live in ServerStore, encrypted. */
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "synapsectrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "synapsectrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -59,12 +59,25 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val lockChanges = booleanPreferencesKey("lock_changes")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
+    /**
+     * The settings file, for the background checks' settings too. While it can't be read: hidden in screenshots and recent
+     * apps, "Confirm changes" on, and no background checks or push.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/synapsectrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.lockChanges] = true
+    }
+
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
+
+    /** The saved settings, or null while they can't be read. */
+    suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
 
     /** The stored settings, read now. For places that start without the UI, like background work. */
-    suspend fun current(): AppSettings = context.appDataStore.data.first().toSettings()
+    suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
 
     private fun Preferences.toSettings() = AppSettings(
         theme = enumOr(this[K.theme], ThemeChoice.SYSTEM),
@@ -75,8 +88,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         lockChanges = this[K.lockChanges] ?: false,
     )
 
+    /** Throws an IOException, with nothing changed, when that isn't possible. */
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor

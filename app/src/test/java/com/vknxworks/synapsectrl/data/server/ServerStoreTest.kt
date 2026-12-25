@@ -1,6 +1,9 @@
 package com.vknxworks.synapsectrl.data.server
 
 import android.content.SharedPreferences
+import com.vknxworks.synapsectrl.data.lock.TwicePrefs
+import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -99,6 +102,81 @@ class ServerStoreTest {
         assertFalse(s.damaged)
         assertEquals("x$list", map.entries.single { it.key.startsWith("servers_unreadable_") }.value)
         assertEquals("old:t1", map["secret_a_token"])
+    }
+
+    // On the phone: two files. Android reads a broken one as an empty one, without a word.
+    private val dir = java.nio.file.Files.createTempDirectory("servers").toFile()
+    private val xml = File(dir, "shared_prefs/servers.xml").apply { parentFile!!.mkdirs() }
+    private val copy = File(dir, "no_backup/servers.copy")
+
+    @After fun clean() { dir.deleteRecursively() }
+
+    private fun start() = ServerStore(TwicePrefs(FakePrefs(map), xml, copy, null) { it.run() }, box, lock) { seal }
+    private fun damage() { map.clear(); xml.writeText("\u0000\u0000") }
+
+    @Test fun theServersComeBackFromTheCopy() {
+        assertEquals("Home", start().servers.value.single().name)
+        damage()
+        val s = start()
+        assertFalse(s.damaged)
+        assertEquals("Home", s.servers.value.single().name)
+        assertEquals("t1", s.secrets("a").token)
+    }
+
+    @Test fun withBothDamagedItIsNotNoServers() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        assertTrue(s.damaged && s.unread)
+        assertEquals(emptyList<Server>(), s.servers.value)
+        s.applySealing(false)
+        s.setActive(null)
+        assertEquals("not written over", "x", copy.readText())
+        assertFalse(s.readAgain())
+        copy.writeText(whole)
+        assertTrue(s.readAgain())
+        assertFalse(s.damaged)
+        assertEquals("a", s.activeId.value)
+        assertEquals("t1", start().secrets("a").token)
+    }
+
+    @Test fun aNewServerAfterThatPutsTheOldFilesAside() {
+        start()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        s.saveSecrets("b", ServerSecrets(token = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", userId = "@bob:example.org"))
+        s.setActive("b")
+        assertFalse(s.damaged)
+        assertEquals(listOf("New"), start().servers.value.map { it.name })
+        assertEquals("other", start().secrets("b").token)
+        assertTrue(copy.parentFile!!.listFiles()!!.any { ".unreadable-" in it.name && it.readText() == "x" })
+    }
+
+    /** They came back while the new one was being added: both are there. */
+    @Test fun aNewServerNeverHidesServersThatAreBack() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        copy.writeText(whole)
+        s.saveSecrets("b", ServerSecrets(token = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", userId = "@bob:example.org"))
+        assertEquals(listOf("Home", "New"), start().servers.value.map { it.name })
+        assertEquals("t1", start().secrets("a").token)
+    }
+
+    @Test fun forgettingTakesEverythingAlong() {
+        start()
+        damage()
+        val s = start()
+        s.removeAll()
+        assertEquals(emptyList<Server>(), start().servers.value)
+        assertEquals(listOf("servers.copy"), copy.parentFile!!.list()!!.toList())
     }
 }
 

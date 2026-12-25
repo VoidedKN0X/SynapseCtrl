@@ -698,7 +698,12 @@ private fun PinLockScreen() {
             onDismiss = { forgetting = false },
             onConfirm = {
                 forgetting = false
-                AppLock.confirmReset(context, activity, onError = { message = it }) { scope.launch { c.forgetEverything() } }
+                AppLock.confirmReset(context, activity, onError = { message = it }) { 
+                    scope.launch {
+                        // Not all of it could be deleted or saved: the lock stays on, and it can be done again.
+                        if (runCatching { c.forgetEverything() }.isFailure) message = context.getString(R.string.lock_erase_failed)
+                    }
+                }
             },
         )
     }
