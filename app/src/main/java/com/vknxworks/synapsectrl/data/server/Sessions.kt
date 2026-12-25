@@ -180,28 +180,26 @@ class Sessions(
     fun switchTo(id: String) = store.setActive(id)
 
     /**
-     * Removes a server: first logs its access token out (POST /_matrix/client/v3/logout), so it stops
-     * working on the server too, then forgets it. Removing still happens when the server can't be
-     * reached; [LogoutResult] says whether the token was logged out.
+     * Removes a server: forgets it and its access token on this phone, then logs that token out at the server (POST
+     * /_matrix/client/v3/logout) so it stops working there too. Removing doesn't need the server to answer;
+     * [LogoutResult] says whether the token was logged out. Throws when it can't be deleted here: nothing changed then,
+     * and the server wasn't told.
      */
     suspend fun remove(id: String): LogoutResult {
         val server = store.servers.value.firstOrNull { it.id == id } ?: return LogoutResult.NOTHING
-        val result = if (store.sealedNow(id)) {
-            LogoutResult.FAILED
-        } else {
-            try {
-                SynapseClient(server, baseHttp, { cachedSecrets(id) }, isReadOnly = { false }).logout()
-                LogoutResult.LOGGED_OUT
-            } catch (e: ApiError.Unauthorized) {
-                // Already logged out or expired: nothing left to invalidate.
-                LogoutResult.LOGGED_OUT
-            } catch (e: Exception) {
-                LogoutResult.FAILED
-            }
-        }
-        secretCache.remove(id)
+        val secrets = if (store.sealedNow(id)) null else cachedSecrets(id)
         store.remove(id)
-        return result
+        secretCache.remove(id)
+        if (secrets == null) return LogoutResult.FAILED
+        return try {
+            SynapseClient(server, baseHttp, secrets).logout()
+            LogoutResult.LOGGED_OUT
+        } catch (e: ApiError.Unauthorized) {
+            // Already logged out or expired: nothing left to invalidate. Without a token nobody asked.
+            if (secrets.token.isEmpty()) LogoutResult.FAILED else LogoutResult.LOGGED_OUT
+        } catch (e: Exception) {
+            LogoutResult.FAILED
+        }
     }
 
     /** Logs out a token that's no longer saved (replaced by signing in again). Best effort. */

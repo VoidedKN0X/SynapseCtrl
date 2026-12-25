@@ -71,6 +71,7 @@
     <string name="remove_server">Server entfernen</string>
     <string name="remove_server_title">%1$s entfernen?</string>
     <string name="remove_server_body">SynapseCtrl meldet sein Zugriffstoken auf dem Server ab (dort funktioniert es dann auch nicht mehr), vergisst diesen Server und löscht das Token vom Smartphone. Sonst ändert sich nichts auf dem Server.</string>
+    <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
     <string name="read_only_mode">Nur-Lesen-Modus</string>
     <string name="read_only_mode_subtitle">Jede Aktion ausblenden, die auf diesem Server etwas ändert, und ihr Senden verweigern</string>
     <string name="connection_problem">Verbindungsproblem</string>

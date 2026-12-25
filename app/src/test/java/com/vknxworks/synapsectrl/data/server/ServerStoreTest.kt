@@ -178,9 +178,31 @@ class ServerStoreTest {
         assertEquals(emptyList<Server>(), start().servers.value)
         assertEquals(listOf("servers.copy"), copy.parentFile!!.list()!!.toList())
     }
+
+    /** A full phone: it is still there, now and at the next start, and isn't deleted by a later save either. */
+    @Test fun removingThatCouldNotBeSavedChangesNothing() {
+        start()
+        val prefs = FakePrefs(map)
+        val s = ServerStore(TwicePrefs(prefs, xml, copy, null) { it.run() }, box, lock) { seal }
+        val inTheWay = File(copy.path + ".tmp/x").apply { parentFile!!.mkdirs(); writeText("x") }
+        prefs.full = true
+        assertTrue(runCatching { s.remove("a") }.isFailure)
+        assertEquals("t1", s.secrets("a").token)
+        prefs.full = false
+        inTheWay.parentFile!!.deleteRecursively()
+        s.setActive("a")
+        for (it in listOf(s, start())) {
+            assertEquals("a", it.servers.value.single().id)
+            assertEquals("t1", it.secrets("a").token)
+        }
+        s.remove("a")
+        assertTrue(start().servers.value.isEmpty())
+        assertEquals("", start().secrets("a").token)
+    }
 }
 
 private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPreferences {
+    var full = false
     override fun getAll() = map.toMap()
     override fun getString(k: String, d: String?) = map[k] as String? ?: d
     @Suppress("UNCHECKED_CAST")
@@ -203,7 +225,7 @@ private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPrefe
         override fun putBoolean(k: String, v: Boolean) = put(k, v)
         override fun remove(k: String) = apply { next.remove(k) }
         override fun clear() = apply { next.clear() }
-        override fun commit(): Boolean { map.clear(); map.putAll(next); return true }
+        override fun commit(): Boolean { if (!full) { map.clear(); map.putAll(next) }; return !full }
         override fun apply() { commit() }
     }
 }

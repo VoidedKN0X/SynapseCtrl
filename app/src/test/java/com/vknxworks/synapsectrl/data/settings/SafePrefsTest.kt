@@ -34,6 +34,12 @@ class SafePrefsTest {
 
     @After fun clean() { dir.deleteRecursively() }
 
+    /** The good file is there again, in one step as DataStore does it: a reader never finds it half written. */
+    private fun back(whole: ByteArray) {
+        val tmp = File(dir, "back").apply { writeBytes(whole) }
+        assertTrue(tmp.renameTo(file))
+    }
+
     private fun asides() = dir.list()!!.filter { "unreadable" in it }.sorted()
 
     /** One start of the app. */
@@ -98,7 +104,7 @@ class SafePrefsTest {
         val shown = s.dataOrCautious.stateIn(this)
         assertEquals(true, shown.value[hide])
         val waits = async { s.data.first() }
-        file.writeBytes(whole)
+        back(whole)
         assertTrue(s.tryAgain())
         assertEquals("MINE", shown.first { it[hide] == false }[theme])
         assertEquals("MINE", waits.await()[theme])
@@ -122,7 +128,7 @@ class SafePrefsTest {
 
     @Test fun startingOverNeverSetsGoodSettingsAside() = damaged { s, whole, _ ->
         s.dataOrCautious.first()
-        file.writeBytes(whole)
+        back(whole)
         s.startOver()
         assertEquals("MINE", s.data.first()[theme])
         assertEquals(emptyList<String>(), asides())

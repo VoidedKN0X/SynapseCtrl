@@ -120,9 +120,15 @@ fun ServersScreen() {
             confirmButton = {
                 CtrlTextButton(onClick = {
                     removing = null
-                    // Log the access token out on the server first, then forget it here.
-                    c.appScope.launch {
-                        val result = c.sessions.remove(server.id)
+                    c.appScope.launch(Dispatchers.IO) {
+                        val result = try {
+                            c.sessions.remove(server.id)
+                        } catch (_: Exception) {
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, context.getString(R.string.remove_not_saved, server.name), Toast.LENGTH_LONG).show()
+                            }
+                            return@launch
+                        }
                         c.forgetServer(server.id)
                         if (result == LogoutResult.FAILED) {
                             withContext(Dispatchers.Main) {

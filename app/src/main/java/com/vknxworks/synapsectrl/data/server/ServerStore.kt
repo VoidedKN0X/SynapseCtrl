@@ -110,13 +110,24 @@ class ServerStore(
         save(transform(current))
     }
 
+    /** Throws when that can't be saved; the server and its login are still there then. */
     @Synchronized
     fun remove(id: String) {
         val list = _servers.value.filterNot { it.id == id }
-        sp.edit()
+        val before = sp.all.filterKeys { it == KEY_SERVERS || it == secretKey(id) }
+        val edit = sp.edit()
             .putString(KEY_SERVERS, json.encodeToString(listSerializer, list))
             .remove(secretKey(id))
-            .apply()
+        if (!edit.commit()) {
+            // Preferences keep a save that failed in memory, and the next one that works would write it after all.
+            val back = sp.edit()
+            for ((k, v) in before) when (v) {
+                is String -> back.putString(k, v)
+                is Long -> back.putLong(k, v)
+            }
+            back.apply()
+            throw IOException("not saved")
+        }
         _servers.value = list
         if (_activeId.value == id) setActive(list.firstOrNull()?.id)
     }
