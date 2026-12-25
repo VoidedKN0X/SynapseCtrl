@@ -22,6 +22,7 @@ import com.vknxworks.synapsectrl.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -123,8 +124,14 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): access tokens go back to Keystore-only encryption. */
     suspend fun disableLock() {
-        withContext(Dispatchers.Default) { serverStore.applySealing(false) }
-        vault.disable()
+        try {
+            withContext(Dispatchers.Default) { serverStore.applySealing(false) }
+            vault.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+            withContext(NonCancellable + Dispatchers.Default) { runCatching { serverStore.applySealing(sealing()) } }
+            throw e
+        }
         locked.value = false
         // The lock is off already, and without it this switch does nothing.
         runCatching { settings.update { it.copy(lockChanges = false) } }
