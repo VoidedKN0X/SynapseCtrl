@@ -384,7 +384,10 @@
     <string name="notice_sent_all">Notice sent to %1$d users</string>
     <string name="notice_sent_some">Sent to %1$d of %2$d users. %3$s</string>
     <string name="notice_no_answer">%1$s gave no answer, so it isn\'t known whether the notice was sent. The user may have got it.</string>
-    <string name="notice_unknown">%1$d may have got it: the server gave no answer.</string>
+    <plurals name="notice_unknown">
+        <item quantity="one">%1$d user may have got it: the server gave no answer.</item>
+        <item quantity="other">%1$d users may have got it: the server gave no answer.</item>
+    </plurals>
     <!-- Notifications -->
     <string name="nt_title_server" translatable="false">%1$s: %2$s</string>
     <string name="ev_report">New event reports</string>

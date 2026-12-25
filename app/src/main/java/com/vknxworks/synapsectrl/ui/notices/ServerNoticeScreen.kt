@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.notices
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,7 +126,7 @@ fun ServerNoticeScreen(initialUser: String) {
                         try {
                             client.sendServerNotice(target, message)
                         } catch (e: ApiError.NoAnswer) {
-                            actions.say(context.getString(R.string.notice_no_answer, server?.host.orEmpty()))
+                            actions.say(maybeSent(context, server?.host.orEmpty()))
                             return@run
                         }
                         actions.say(context.getString(R.string.notice_sent_one, target))
@@ -156,21 +157,23 @@ fun ServerNoticeScreen(initialUser: String) {
                             }
                         }
                         progress = null
-                        val err = firstError
-                        actions.say(
-                            if (err == null && unknown == 0) context.getString(R.string.notice_sent_all, sent)
-                            else context.getString(
-                                R.string.notice_sent_some, sent, all.size,
-                                listOfNotNull(
-                                    if (unknown > 0) context.getString(R.string.notice_unknown, unknown) else null,
-                                    err?.let { errorMessage(context, it, server?.host.orEmpty()) },
-                                ).joinToString(" "),
-                            ),
-                        )
+                        actions.say(sentToAll(context, sent, unknown, all.size, firstError, server?.host.orEmpty()))
                     }
                     text = ""
                 }
             },
         )
     }
+}
+
+private fun maybeSent(context: Context, host: String): String = context.getString(R.string.notice_no_answer, host)
+
+/** After a notice to everyone: how many got it, how many may have ([unknown]), and what went wrong for the rest. */
+private fun sentToAll(context: Context, sent: Int, unknown: Int, all: Int, error: ApiError?, host: String): String {
+    if (error == null && unknown == 0) return context.getString(R.string.notice_sent_all, sent)
+    val rest = listOfNotNull(
+        if (unknown > 0) context.resources.getQuantityString(R.plurals.notice_unknown, unknown, unknown) else null,
+        error?.let { errorMessage(context, it, host) },
+    )
+    return context.getString(R.string.notice_sent_some, sent, all, rest.joinToString(" "))
 }
