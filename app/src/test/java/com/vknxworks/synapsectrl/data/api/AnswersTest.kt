@@ -116,6 +116,52 @@ class AnswersTest {
         fails<ApiError.NotSynapse>(200, "{not json at all")
     }
 
+    /** Only Synapse's own no to the token stops the checks, not a login page or a proxy on the way. */
+    @Test fun onlySynapsesOwnNoCountsAsARefusedToken() = runBlocking {
+        val good = """{"user_id":"@alice:example.org"}"""
+        var answer = 200 to good
+        val server = FakeSynapse { answer }
+        suspend fun ask(c: SynapseClient) = runCatching { c.whoami(); c.rooms() }.fold({ "ok" }, { it.javaClass.simpleName })
+        for (page in listOf("<html>Sign in</html>", "", """{"error":"login"}""", """{"errcode":"M_USER_LOCKED","error":"locked"}""")) {
+            val all = SignIns()
+            val c = server.client(signIn = all.of("s1"))
+            answer = 401 to page
+            repeat(2) { assertTrue(ask(c) != "ok") }
+            assertNull(c.bytes(Api.Media, listOf("thumbnail")))
+            assertFalse(all.of("s1").isRefused)
+            answer = 200 to good
+            assertEquals("ok", ask(c))
+        }
+        for (own in listOf("""{"errcode":"M_UNKNOWN_TOKEN","error":"no"}""", """{"errcode":"M_UNKNOWN_TOKEN","error":"no","soft_logout":true}""", """{"errcode":"M_MISSING_TOKEN","error":"no"}""")) {
+            val all = SignIns()
+            val c = server.client(signIn = all.of("s1"))
+            answer = 401 to own
+            val before = server.requests.size
+            repeat(3) { assertEquals("Unauthorized", ask(c)) }
+            assertNull(c.bytes(Api.Media, listOf("thumbnail")))
+            assertEquals(1, server.requests.size - before)
+            assertTrue(all.of("s1").isRefused)
+        }
+        // A picture that is refused counts as well.
+        val all = SignIns()
+        val c = server.client(signIn = all.of("s1"))
+        answer = 200 to good
+        ask(c)
+        answer = 401 to """{"errcode":"M_UNKNOWN_TOKEN","error":"no"}"""
+        c.bytes(Api.Media, listOf("thumbnail"))
+        assertTrue(all.of("s1").isRefused)
+    }
+
+    /** The small request that goes first gets another error than "wrong token": the page goes on. */
+    @Test fun aNoToTheSmallRequestIsAnAnswer() = runBlocking {
+        for (code in listOf(403, 404, 429, 500)) {
+            val server = FakeSynapse { if (it.url.encodedPath.endsWith("/whoami")) code to """{"errcode":"M_FORBIDDEN","error":"no"}""" else 200 to "{}" }
+            val c = server.client(signIn = SignIns().of("s1"))
+            repeat(3) { c.rooms() }
+            assertEquals(4, server.requests.size)
+        }
+    }
+
     @Test fun roomIdsAreEscapedInThePath() {
         val server = FakeSynapse { 200 to "{}" }
         runBlocking { server.client().room("!a/b?c#d:example.org") }

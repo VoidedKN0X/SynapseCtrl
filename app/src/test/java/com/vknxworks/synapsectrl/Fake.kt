@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl
 
+import com.vknxworks.synapsectrl.data.api.SignIns
 import com.vknxworks.synapsectrl.data.api.SynapseClient
 import com.vknxworks.synapsectrl.data.server.Server
 import com.vknxworks.synapsectrl.data.server.ServerSecrets
@@ -23,11 +24,12 @@ class FakeSynapse(private val answer: (Request) -> Pair<Int, String>) {
             .body(body.toResponseBody("application/json".toMediaType())).build()
     }).build()
 
-    fun client(readOnly: Boolean = false, token: String = "syt_test"): SynapseClient =
+    fun client(readOnly: Boolean = false, token: String = "syt_test", signIn: SignIns.SignIn? = null): SynapseClient =
         SynapseClient(
             Server(id = "s1", name = "example.org", url = "https://matrix.example.org", userId = "@alice:example.org", readOnly = readOnly),
             http,
-            ServerSecrets(token),
+            { ServerSecrets(token) },
+            signIn = signIn,
         )
 
     val paths: List<String> get() = synchronized(requests) { requests.map { it.method + " " + it.url.encodedPath } }

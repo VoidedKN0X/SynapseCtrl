@@ -32,7 +32,10 @@ sealed class ApiError(val detail: String? = null, val errcode: String? = null, c
     class BadLogin(detail: String?) : ApiError(detail, "M_FORBIDDEN")
 
     /** 401: the access token is unknown, logged out or expired (M_UNKNOWN_TOKEN, M_MISSING_TOKEN). */
-    class Unauthorized(detail: String?, errcode: String?) : ApiError(detail, errcode)
+    class Unauthorized(detail: String?, errcode: String?) : ApiError(detail, errcode) {
+        /** Synapse itself said no to the access token; not a login page or a proxy on the way. */
+        val isToken: Boolean get() = isTokenRefusal(errcode)
+    }
 
     /**
      * The saved access token can't be opened on this phone (any more); nothing was sent. [busy]: the phone's secure
@@ -83,6 +86,8 @@ sealed class ApiError(val detail: String? = null, val errcode: String? = null, c
     class Server(val code: Int, detail: String?, errcode: String?) : ApiError(detail, errcode)
 
     companion object {
+        fun isTokenRefusal(errcode: String?): Boolean = errcode == "M_UNKNOWN_TOKEN" || errcode == "M_MISSING_TOKEN"
+
         private fun causes(e: Throwable): Sequence<Throwable> = generateSequence(e) { it.cause.takeIf { c -> c !== it } }
 
         /** Sorts a network-level failure from OkHttp. */

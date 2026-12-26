@@ -217,7 +217,7 @@ class Sessions(
             LogoutResult.LOGGED_OUT
         } catch (e: ApiError.Unauthorized) {
             // Already logged out or expired: nothing left to invalidate. Without a token nobody asked.
-            if (secrets.token.isEmpty()) LogoutResult.FAILED else LogoutResult.LOGGED_OUT
+            if (secrets.token.isEmpty() || !e.isToken) LogoutResult.FAILED else LogoutResult.LOGGED_OUT
         } catch (e: Exception) {
             LogoutResult.FAILED
         }

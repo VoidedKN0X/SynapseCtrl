@@ -143,7 +143,16 @@ class SynapseClient(
     ): ByteArray? {
         awaitUnlocked()
         val token = secrets().token
-        if (token.isEmpty() || signIn?.isRefused == true) return null
+        if (token.isEmpty()) return null
+        if (signIn != null) {
+            try {
+                signIn.goFirst(first(token), ::isRefusal)
+            } catch (e: IOException) {
+                if (throwOnIo) throw e
+                return null
+            }
+            if (signIn.isRefused) return null
+        }
         return withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url(url(api, segments, query.toList()))
@@ -152,7 +161,10 @@ class SynapseClient(
                 .build()
             try {
                 http.newCall(request).execute().use { r ->
-                    if (r.code == 401) signIn?.refused()
+                    if (r.code == 401) {
+                        val why = runCatching { ApiJson.decodeFromString(MatrixError.serializer(), r.peekBody(4_096).string()).errcode }.getOrNull()
+                        if (ApiError.isTokenRefusal(why)) signIn?.refused()
+                    }
                     val body = r.body ?: return@use null
                     if (!r.isSuccessful || body.contentLength() > maxBytes) return@use null
                     val bytes = body.byteStream().use { it.readNBytes(maxBytes.toInt() + 1) }
@@ -272,7 +284,14 @@ class SynapseClient(
         if (auth && token.isEmpty()) throw ApiError.Unauthorized(null, "M_MISSING_TOKEN")
         val send = suspend { send(method, api, segments, query, body, token.takeIf { auth }, write) }
         if (!auth || signIn == null) return send()
-        return signIn.send({ ApiError.Unauthorized(null, "M_UNKNOWN_TOKEN") }, { it is ApiError.Unauthorized }, write, send)
+        return signIn.send({ ApiError.Unauthorized(null, "M_UNKNOWN_TOKEN") }, ::isRefusal, write, first(token), send)
+    }
+
+    private fun isRefusal(e: Exception) = e is ApiError.Unauthorized && e.isToken
+
+    /** A page asks for several things at once: this small question goes first when nothing is known about the token. */
+    private fun first(token: String) = SignIns.First({ it is ApiError.Unreachable }) {
+        send("GET", Api.Client, listOf("account", "whoami"), emptyList(), null, token, write = false)
     }
 
     private suspend fun send(
@@ -321,7 +340,8 @@ class SynapseClient(
             // The admin API not answering in Matrix JSON: blocked by a proxy or served on another listener.
             api is Api.Admin && !r.isSuccessful && err == null -> throw ApiError.AdminApiUnavailable(r.code)
             api is Api.Admin && r.code == 404 && code == "M_UNRECOGNIZED" -> throw ApiError.AdminApiUnavailable(r.code)
-            r.code == 401 -> throw ApiError.Unauthorized(detail, code)
+            // Synapse always says why; without that it's a login page or a proxy on the way.
+            r.code == 401 -> throw if (code == null) ApiError.NotSynapse() else ApiError.Unauthorized(detail, code)
             r.code == 403 -> throw ApiError.Forbidden(detail, code)
             r.code == 404 && code == "M_NOT_FOUND" -> throw ApiError.NotFound(detail)
             r.code == 429 -> throw ApiError.RateLimited(err?.retryAfterMs ?: r.header("Retry-After")?.toLongOrNull()?.times(1000))
