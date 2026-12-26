@@ -64,6 +64,7 @@ import com.vknxworks.synapsectrl.data.admin.redactUser
 import com.vknxworks.synapsectrl.data.admin.setThreepids
 import com.vknxworks.synapsectrl.data.admin.UserMediaStat
 import com.vknxworks.synapsectrl.data.admin.clearRateLimit
+import com.vknxworks.synapsectrl.data.admin.currentThreepids
 import com.vknxworks.synapsectrl.data.admin.deactivate
 import com.vknxworks.synapsectrl.data.admin.deleteDevice
 import com.vknxworks.synapsectrl.data.admin.deleteDevices
@@ -372,7 +373,7 @@ fun UserScreen(userId: String) {
                 val want = wanted.map(::key).toSet()
                 val removed = shown - want
                 val added = wanted.filter { key(it) !in shown }
-                val current = client.user(userId).threepids
+                val current = client.currentThreepids(userId)
                 val next = current.filter { key(it) !in removed } + added.filter { a -> current.none { key(it) == key(a) } }
                 client.setThreepids(userId, next)
             }

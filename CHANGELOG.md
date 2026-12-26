@@ -14,6 +14,7 @@ Not checked on a phone yet.
 - **Turning the app lock off only counts once that's saved.** If it can't be saved, for example on a full phone, the lock stays on with the same PIN and says so. Before, its keys could be gone while the lock was still there, and no PIN would have opened it.
 - **Settings that can't be read are no longer taken for the standard ones.** SynapseCtrl says so, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks pause.
 - **The list of servers and their logins is kept twice.** When neither copy can be read, SynapseCtrl says so and can look again, and adding a server puts the damaged files aside instead of writing over them.
+- **Adding an e-mail address or phone number can't remove the others.** Synapse replaces an account's whole list, so SynapseCtrl reads it again just before. When that answer didn't hold the list, for example because something in between answered instead of Synapse, SynapseCtrl took it for "none" and the others were removed from the account. Now nothing is changed then, and SynapseCtrl says so.
 
 ## v1.12.1 (2026-12-24)
 

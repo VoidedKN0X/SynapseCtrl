@@ -206,6 +206,21 @@ suspend fun SynapseClient.findByThreepid(medium: String, address: String): Strin
 }
 
 /**
+ * The e-mail addresses and phone numbers of [userId] as the server has them right now, read to write them back with a
+ * change. That write replaces the whole list, so an answer that doesn't surely hold it, or holds another account's, is
+ * refused: taken for "none", it would remove all the others from the account.
+ */
+suspend fun SynapseClient.currentThreepids(userId: String): List<Threepid> = threepidsToChange(get(V2, "users", userId), userId)
+
+internal fun threepidsToChange(answer: JsonElement, userId: String): List<Threepid> {
+    val o = answer as? JsonObject
+    if (o?.get("threepids") !is JsonArray) throw com.vknxworks.synapsectrl.data.api.ApiError.NotSynapse()
+    val user = decode(AdminUser.serializer(), o)
+    if (user.name != userId || user.threepids.any { it.medium.isBlank() || it.address.isBlank() }) throw com.vknxworks.synapsectrl.data.api.ApiError.NotSynapse()
+    return user.threepids
+}
+
+/**
  * PUT /_synapse/admin/v2/users/<user_id> with "threepids": replaces every e-mail address and phone
  * number of the account with [threepids] (medium and address only, as the API takes them).
  */
