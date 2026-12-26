@@ -215,6 +215,8 @@
     <string name="ch_info">Informatie</string>
     <string name="ch_info_desc">Nieuwe gebruikers</string>
     <string name="nt_public_text">Iets op je Synapse-server vraagt je aandacht. Ontgrendel om het te zien.</string>
+    <string name="nt_refused_title">Controles van %1$s zijn gestopt</string>
+    <string name="nt_refused_text">De bewaarde aanmelding werd geweigerd. Open SynapseCtrl om je opnieuw aan te melden.</string>
     <string name="nt_unreachable_title">Kan %1$s niet bereiken</string>
     <string name="nt_signin_title">Kan niet aanmelden bij %1$s</string>
     <string name="copy">Kopiëren</string>

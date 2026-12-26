@@ -47,13 +47,13 @@ class Checker(private val context: Context, private val health: HealthChecker) {
     /** "Server: title" when more than one server is saved, else just the title. */
     private fun title(server: Server, many: Boolean, text: String) = if (many) s(R.string.nt_title_server, server.name, text) else text
 
-    suspend fun check(server: Server, client: SynapseClient, settings: NotifySettings, prev: CheckState, many: Boolean): CheckResult {
+    suspend fun check(server: Server, client: SynapseClient, settings: NotifySettings, prev: CheckState, many: Boolean, isRefused: () -> Boolean): CheckResult {
         val now = System.currentTimeMillis()
         val summary = try {
             // Media usage is only added up when its notification is on; nothing else here reads it.
             loadSummary(client, if (settings.on(NotifyEvent.HEALTH)) health else null, includeMedia = settings.on(NotifyEvent.MEDIA))
         } catch (e: ApiError) {
-            return unreachable(server, settings, prev, e, now)
+            return unread(server, settings, prev, e, now, isRefused(), { errorMessage(context, e, server.host) }) { id, name -> s(id, name) }
         }
         val conditions = LinkedHashMap<String, Alert>()
         val events = mutableListOf<Alert>()
@@ -120,26 +120,31 @@ class Checker(private val context: Context, private val health: HealthChecker) {
         )
         return CheckResult(post, cancel, state, summary.status)
     }
+}
 
-    /** The server didn't answer (or refused the token or admin access): notify after two failed checks in a row. */
-    private fun unreachable(server: Server, settings: NotifySettings, prev: CheckState, e: ApiError, now: Long): CheckResult {
-        val count = prev.unreachableCount + 1
-        val key = "${server.id}:unreachable"
-        val keep = prev.active - key
-        val post = mutableListOf<Alert>()
-        var active = keep
-        if (settings.on(NotifyEvent.UNREACHABLE) && count >= 2) {
-            active = keep + key
-            if (key !in prev.active) {
-                val signIn = e is ApiError.Unauthorized || e is ApiError.LoginLost || e is ApiError.NotAdmin
-                post += Alert(
-                    key, NotifyEvent.UNREACHABLE, Severity.WARNING,
-                    s(if (signIn) R.string.nt_signin_title else R.string.nt_unreachable_title, server.name),
-                    errorMessage(context, e, server.host),
-                )
-            }
-        }
-        val cancel = if (key in prev.active && key !in active) setOf(key) else emptySet()
-        return CheckResult(post, cancel, prev.copy(active = active, unreachableCount = count, lastCheckAt = now, lastResult = "failed"), null)
+/** The server didn't answer (or refused the token or admin access): notify after two failed checks in a row. [refused]: [RefusedNotice] tells you. */
+internal fun unread(
+    server: Server, settings: NotifySettings, prev: CheckState, e: ApiError, now: Long, refused: Boolean, why: () -> String, s: (Int, String) -> String,
+): CheckResult {
+    val key = "${server.id}:unreachable"
+    if (refused) {
+        return CheckResult(emptyList(), setOf(key), prev.copy(active = prev.active - key, unreachableCount = 0, lastCheckAt = now, lastResult = "failed"), null)
     }
+    val count = prev.unreachableCount + 1
+    val keep = prev.active - key
+    val post = mutableListOf<Alert>()
+    var active = keep
+    if (settings.on(NotifyEvent.UNREACHABLE) && count >= 2) {
+        active = keep + key
+        if (key !in prev.active) {
+            val signIn = e is ApiError.Unauthorized || e is ApiError.LoginLost || e is ApiError.NotAdmin
+            post += Alert(
+                key, NotifyEvent.UNREACHABLE, Severity.WARNING,
+                s(if (signIn) R.string.nt_signin_title else R.string.nt_unreachable_title, server.name),
+                why(),
+            )
+        }
+    }
+    val cancel = if (key in prev.active && key !in active) setOf(key) else emptySet()
+    return CheckResult(post, cancel, prev.copy(active = active, unreachableCount = count, lastCheckAt = now, lastResult = "failed"), null)
 }

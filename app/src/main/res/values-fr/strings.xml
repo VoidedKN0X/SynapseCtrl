@@ -215,6 +215,8 @@
     <string name="ch_info">Informations</string>
     <string name="ch_info_desc">Nouveaux utilisateurs</string>
     <string name="nt_public_text">Quelque chose sur votre serveur Synapse demande votre attention. Déverrouillez pour le voir.</string>
+    <string name="nt_refused_title">Les vérifications de %1$s sont arrêtées</string>
+    <string name="nt_refused_text">La connexion enregistrée a été refusée. Ouvrez SynapseCtrl pour vous reconnecter.</string>
     <string name="nt_unreachable_title">Impossible de joindre %1$s</string>
     <string name="nt_signin_title">Impossible de se connecter à %1$s</string>
     <string name="copy">Copier</string>

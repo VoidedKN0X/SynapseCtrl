@@ -224,6 +224,8 @@
     <string name="ch_info">Information</string>
     <string name="ch_info_desc">New users</string>
     <string name="nt_public_text">Something on your Synapse server needs a look. Unlock to see it.</string>
+    <string name="nt_refused_title">Checks of %1$s have stopped</string>
+    <string name="nt_refused_text">The saved sign-in was refused. Open SynapseCtrl to sign in again.</string>
     <string name="nt_unreachable_title">Can\'t reach %1$s</string>
     <string name="nt_signin_title">Can\'t sign in to %1$s</string>
     <string name="value_ms" translatable="false">%1$s ms</string>

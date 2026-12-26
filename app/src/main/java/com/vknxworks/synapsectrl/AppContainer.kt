@@ -13,6 +13,7 @@ import com.vknxworks.synapsectrl.data.notify.NotifySettingsRepository
 import com.vknxworks.synapsectrl.data.notify.NotifyWorker
 import com.vknxworks.synapsectrl.data.notify.Push
 import com.vknxworks.synapsectrl.data.notify.PushStatus
+import com.vknxworks.synapsectrl.data.notify.RefusedNotice
 import com.vknxworks.synapsectrl.ui.lock.AppLock
 import com.vknxworks.synapsectrl.data.server.HostAllowlist
 import com.vknxworks.synapsectrl.data.health.HealthChecker
@@ -94,9 +95,18 @@ class AppContainer(val context: Context) {
 
     /** Which saved sign-ins were refused: those aren't sent again by themselves. */
     private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    val refusedNotice = RefusedNotice(
+        refused = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        told = { refusals.getStringSet(RefusedNotice.KEY, null).orEmpty() },
+        keep = { refusals.edit().putStringSet(RefusedNotice.KEY, it).apply() },
+        cancel = { Notifier.cancel(context, RefusedNotice.key(it)) },
+    )
     private val signIns = SignIns(
         load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
-        save = { refusals.edit().putStringSet(SignIns.KEY, it).apply() },
+        save = {
+            refusals.edit().putStringSet(SignIns.KEY, it).apply()
+            refusedNotice.changed(it)
+        },
     )
     val sessions = Sessions(serverStore, http, appScope, locked, signIns)
 

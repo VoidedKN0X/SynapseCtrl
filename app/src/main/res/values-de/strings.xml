@@ -215,6 +215,8 @@
     <string name="ch_info">Informationen</string>
     <string name="ch_info_desc">Neue Benutzer</string>
     <string name="nt_public_text">Etwas auf deinem Synapse-Server braucht einen Blick. Entsperre, um es zu sehen.</string>
+    <string name="nt_refused_title">Prüfungen von %1$s angehalten</string>
+    <string name="nt_refused_text">Die gespeicherte Anmeldung wurde abgelehnt. Öffne SynapseCtrl, um dich neu anzumelden.</string>
     <string name="nt_unreachable_title">%1$s nicht erreichbar</string>
     <string name="nt_signin_title">Anmeldung bei %1$s nicht möglich</string>
     <string name="copy">Kopieren</string>
