@@ -85,6 +85,8 @@ class SynapseClient(
     private val isReadOnly: () -> Boolean = { server.readOnly },
     /** Waits while SynapseCtrl is locked, so nothing is sent without the token (or while you're away). */
     private val awaitUnlocked: suspend () -> Unit = {},
+    /** Whether the server refused the saved token: then it isn't sent again by itself. Null for a token just made or typed. */
+    private val signIn: SignIns.SignIn? = null,
 ) {
     /** A client for a server being set up, with the token just made or pasted. */
     constructor(server: Server, base: OkHttpClient, secrets: ServerSecrets) : this(server, base, { secrets })
@@ -141,7 +143,7 @@ class SynapseClient(
     ): ByteArray? {
         awaitUnlocked()
         val token = secrets().token
-        if (token.isEmpty()) return null
+        if (token.isEmpty() || signIn?.isRefused == true) return null
         return withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url(url(api, segments, query.toList()))
@@ -150,6 +152,7 @@ class SynapseClient(
                 .build()
             try {
                 http.newCall(request).execute().use { r ->
+                    if (r.code == 401) signIn?.refused()
                     val body = r.body ?: return@use null
                     if (!r.isSuccessful || body.contentLength() > maxBytes) return@use null
                     val bytes = body.byteStream().use { it.readNBytes(maxBytes.toInt() + 1) }
@@ -267,7 +270,21 @@ class SynapseClient(
         if (saved.unreadable) throw ApiError.LoginLost(saved.busy)
         val token = saved.token
         if (auth && token.isEmpty()) throw ApiError.Unauthorized(null, "M_MISSING_TOKEN")
-        return withContext(Dispatchers.IO) {
+        val send = suspend { send(method, api, segments, query, body, token.takeIf { auth }, write) }
+        if (!auth || signIn == null) return send()
+        return signIn.send({ ApiError.Unauthorized(null, "M_UNKNOWN_TOKEN") }, { it is ApiError.Unauthorized }, write, send)
+    }
+
+    private suspend fun send(
+        method: String,
+        api: Api,
+        segments: List<String>,
+        query: List<Pair<String, String>>,
+        body: JsonElement?,
+        token: String?,
+        write: Boolean,
+    ): JsonElement =
+        withContext(Dispatchers.IO) {
             // Everything but a GET goes out once: the library would send it again when the connection ends before the answer.
             val once = when {
                 method == "GET" -> null
@@ -278,7 +295,7 @@ class SynapseClient(
                 .url(url(api, segments, query))
                 .method(method, once)
                 .header("Accept", "application/json")
-                .apply { if (auth) header("Authorization", "Bearer $token") }
+                .apply { if (token != null) header("Authorization", "Bearer $token") }
                 .build()
             try {
                 (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it, api) }
@@ -286,7 +303,6 @@ class SynapseClient(
                 throw if (write && once?.sent == true && (e !is ApiError || e is ApiError.Unreachable)) ApiError.NoAnswer(e) else ApiError.fromIo(e)
             }
         }
-    }
 
     private fun parse(r: Response, api: Api): JsonElement {
         val text = try {

@@ -50,7 +50,10 @@ class MainActivity : ComponentActivity() {
             handledIntents.taken(intent)
             handleIntent(intent)
         }
-        if (savedInstanceState == null) container.cleanUpRemovedWidget()
+        if (savedInstanceState == null) {
+            container.cleanUpRemovedWidget()
+            container.sessions.newStart()
+        }
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             // "Hide in screenshots": FLAG_SECURE (also blanks the Recents preview). Always on, whatever the
@@ -85,6 +88,7 @@ class MainActivity : ComponentActivity() {
                     AppLockOverlay()
                     // Not over the lock or a PIN screen.
                     if (!covered) com.vknxworks.synapsectrl.ui.components.SettingsNotice(c.settings.safe)
+                    com.vknxworks.synapsectrl.ui.components.NotSavedNotice(c.settings.notSaved)
                 }
             }
         }

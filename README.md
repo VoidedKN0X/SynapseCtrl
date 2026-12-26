@@ -168,7 +168,7 @@ On ColorOS and other phones that close background apps, allow SynapseCtrl and nt
 Turn it on: tap your profile picture › **Settings › Privacy and security › App lock**. It's off until you turn it on.
 
 - **Its own app PIN** of at least 6 digits, separate from your phone's screen lock. Very obvious PINs such as 111111 or 123456 are refused.
-- **Unlock with fingerprint** (optional) only accepts strong biometrics, checked by the phone's secure hardware. The PIN is still needed after the phone restarts and at least every 72 hours.
+- **Unlock with fingerprint** (optional) only accepts strong biometrics, checked by the phone's secure hardware. Turning it on asks for your app PIN first. The PIN is still needed after the phone restarts and at least every 72 hours.
 - **Your admin access tokens are encrypted with the PIN while SynapseCtrl is locked.** The key only exists in memory while the app is unlocked, and nothing is sent to your servers until you unlock. The PIN itself is never stored.
 - **Wrong PINs:** after 5 tries you wait 30 seconds, doubling up to 15 minutes.
 - **Lock again:** as soon as you leave the app (the default), after 1, 5 or 15 minutes or 1 hour away, or only when the app restarts.

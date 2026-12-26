@@ -70,7 +70,7 @@ object SettingsBackups {
 
     /** Applies [b] with the limits described on [SettingsBackup]. */
     suspend fun restore(b: SettingsBackup, settings: SettingsRepository, notify: NotifySettingsRepository) {
-        settings.update {
+        settings.update(quiet = true) {
             it.copy(
                 hideScreenshots = it.hideScreenshots || b.hideScreenshots == true,
                 hideRecents = it.hideRecents || b.hideRecents == true,

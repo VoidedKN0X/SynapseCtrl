@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.data.server
 
+import com.vknxworks.synapsectrl.data.api.SignIns
 import com.vknxworks.synapsectrl.data.api.SynapseClient
 import com.vknxworks.synapsectrl.data.api.ApiError
 import com.vknxworks.synapsectrl.data.api.ServerStatus
@@ -46,6 +47,7 @@ class Sessions(
     private val scope: CoroutineScope,
     /** The app lock is locked: the tokens are sealed, and requests wait until it's unlocked. */
     private val locked: StateFlow<Boolean>,
+    private val signIns: SignIns,
 ) {
     /** Decrypted tokens, kept in memory only while unlocked (see [forgetSecrets]). */
     private val secretCache = ConcurrentHashMap<String, ServerSecrets>()
@@ -86,11 +88,23 @@ class Sessions(
     private var statusJob: Job? = null
 
     init {
+        signIns.onAccepted = { id -> if (id == active.value?.server?.id && _connection.value.error is ApiError.Unauthorized) refreshStatus() }
         scope.launch {
             active.map { it?.server?.let { s -> Triple(s.id, s.url, s.certPin) } to revision.value }
                 .distinctUntilChanged()
                 .collect { refreshStatus() }
         }
+    }
+
+    /** Retry was tapped: a token the active server refused may be sent once more. */
+    fun tryAgain() {
+        active.value?.server?.id?.let(signIns::tryAgain)
+    }
+
+    /** The app was opened. */
+    fun newStart() {
+        signIns.newStart()
+        if (_connection.value.error is ApiError.Unauthorized) refreshStatus()
     }
 
     fun clientFor(server: Server): SynapseClient = SynapseClient(
@@ -101,6 +115,7 @@ class Sessions(
         // switched on must not keep writing.
         isReadOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: server.readOnly },
         awaitUnlocked = { locked.first { !it } },
+        signIn = signIns.of(server.id),
     )
 
     /**
@@ -113,6 +128,7 @@ class Sessions(
         baseHttp,
         secrets = { store.secrets(server.id, wait = true) },
         isReadOnly = { true },
+        signIn = signIns.of(server.id),
     )
 
     private fun cachedSecrets(id: String): ServerSecrets =
@@ -172,6 +188,7 @@ class Sessions(
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.saveSecrets(saved.id, secrets)
+        signIns.savedAnew(saved.id)
         secretCache.remove(saved.id)
         store.save(saved)
         store.setActive(saved.id)
@@ -192,6 +209,7 @@ class Sessions(
         val server = store.servers.value.firstOrNull { it.id == id } ?: return Removed(LogoutResult.NOTHING)
         val secrets = if (store.sealedNow(id)) null else cachedSecrets(id)
         val all = store.remove(id)
+        signIns.savedAnew(id)
         secretCache.remove(id)
         if (secrets == null) return Removed(LogoutResult.FAILED, asideLeft = !all)
         val logout = try {

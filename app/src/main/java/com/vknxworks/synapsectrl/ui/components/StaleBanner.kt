@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.synapsectrl.R
+import com.vknxworks.synapsectrl.container
 import com.vknxworks.synapsectrl.ui.theme.Gutter
 
 /**
@@ -29,6 +30,7 @@ import com.vknxworks.synapsectrl.ui.theme.Gutter
  */
 @Composable
 fun StaleBanner(updatedAt: Long, error: Throwable, host: String, onRetry: () -> Unit) {
+    val sessions = LocalContext.current.container.sessions
     val reason = errorMessage(LocalContext.current, error, host)
     val text = if (updatedAt > 0) stringResource(R.string.stale_banner, relativeTime(updatedAt), reason) else reason
     Surface(
@@ -44,7 +46,7 @@ fun StaleBanner(updatedAt: Long, error: Throwable, host: String, onRetry: () -> 
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.weight(1f).padding(end = 8.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                CtrlTextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                CtrlTextButton(onClick = { sessions.tryAgain(); onRetry() }) { Text(stringResource(R.string.retry)) }
             }
         }
     }

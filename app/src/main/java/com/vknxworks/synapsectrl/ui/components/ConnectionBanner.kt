@@ -82,7 +82,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                     }
                 }
                 // Retry checks the connection and admin access again.
-                CtrlTextButton(onClick = c.sessions::refreshStatus) { Text(stringResource(R.string.retry)) }
+                CtrlTextButton(onClick = { c.sessions.tryAgain(); c.sessions.refreshStatus() }) { Text(stringResource(R.string.retry)) }
             }
         }
     }

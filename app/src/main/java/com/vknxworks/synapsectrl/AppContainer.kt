@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.vknxworks.synapsectrl.data.api.SignIns
 import com.vknxworks.synapsectrl.data.api.WriteGuard
 import com.vknxworks.synapsectrl.data.lock.LockVault
 import com.vknxworks.synapsectrl.data.notify.CheckStore
@@ -91,7 +92,13 @@ class AppContainer(val context: Context) {
         }
         .build()
 
-    val sessions = Sessions(serverStore, http, appScope, locked)
+    /** Which saved sign-ins were refused: those aren't sent again by themselves. */
+    private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    private val signIns = SignIns(
+        load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        save = { refusals.edit().putStringSet(SignIns.KEY, it).apply() },
+    )
+    val sessions = Sessions(serverStore, http, appScope, locked, signIns)
 
     /** Health checks against the public discovery endpoints; their own HTTP client, never with the token. */
     val health = HealthChecker(File(context.noBackupFilesDir, "health"))
@@ -124,17 +131,15 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): access tokens go back to Keystore-only encryption. */
     suspend fun disableLock() {
-        try {
-            withContext(Dispatchers.Default) { serverStore.applySealing(false) }
-            vault.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-            withContext(NonCancellable + Dispatchers.Default) { runCatching { serverStore.applySealing(sealing()) } }
-            throw e
+        withContext(Dispatchers.Default) {
+            vault.turnOff(
+                // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+                sealAgain = { withContext(NonCancellable) { runCatching { serverStore.applySealing(sealing()) } } },
+            ) { serverStore.applySealing(false) }
         }
         locked.value = false
         // The lock is off already, and without it this switch does nothing.
-        runCatching { settings.update { it.copy(lockChanges = false) } }
+        runCatching { settings.update(quiet = true) { it.copy(lockChanges = false) } }
     }
 
     /** "Forgot PIN?": the sealed access tokens can't be read any more, so remove every server and start over. */
@@ -149,7 +154,7 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         locked.value = false
         // The lock is off already, and without it this switch does nothing.
-        runCatching { settings.update { it.copy(lockChanges = false) } }
+        runCatching { settings.update(quiet = true) { it.copy(lockChanges = false) } }
     }
 
     /** Locked: wipe the key and every decrypted password from memory; requests wait until unlocked. */
