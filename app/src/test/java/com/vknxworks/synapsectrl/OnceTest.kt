@@ -53,7 +53,30 @@ class OnceTest {
         }
     }
 
-    private fun serve(s: Socket) {
+    /** Many servers end a kept connection after a few idle seconds without a word: a change must not get lost on it. */
+    @Test
+    fun aChangeDoesNotGoOutOnAConnectionTheServerHasEnded() {
+        ServerSocket(0, 20, InetAddress.getLoopbackAddress()).use { listener ->
+            thread(isDaemon = true) { runCatching { while (true) listener.accept().use { serve(it, one = true) } } }
+            val server = Server(id = "s1", name = "Home", url = "http://127.0.0.1:${listener.localPort}", userId = "@admin:example.org", allowHttp = true)
+            val client = SynapseClient(server, OkHttpClient(), ServerSecrets(token = "made-up"))
+            val changes = mapOf<String, suspend () -> Unit>(
+                "PUT admin" to { client.put(Api.Admin(1), "users", "@anna:example.org", "admin") },
+                "DELETE room" to { client.delete(Api.Admin(2), "rooms", "room") },
+            )
+            runBlocking {
+                for (change in changes.values) {
+                    client.get(Api.Client, "account")
+                    Thread.sleep(200)
+                    change()
+                }
+            }
+            assertEquals(changes.keys.toList(), taken)
+        }
+    }
+
+    /** With [one] it answers one request, a change too, and ends the connection without having said so. */
+    private fun serve(s: Socket, one: Boolean = false) {
         val input = s.getInputStream()
         while (true) {
             val head = StringBuilder()
@@ -61,9 +84,10 @@ class OnceTest {
             input.readNBytes(Regex("(?i)content-length: (\\d+)").find(head)?.groupValues?.get(1)?.toInt() ?: 0)
             if (!head.startsWith("GET")) {
                 taken += "$head".substringBefore(" ") + " " + "$head".substringBefore(" HTTP/").substringAfterLast("/")
-                return
+                if (!one) return
             }
             s.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}".toByteArray()); flush() }
+            if (one) return
         }
     }
 }

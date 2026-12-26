@@ -2,6 +2,14 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.3 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A change no longer gets lost on a connection the server has already ended.** Many servers end an unused connection after a few seconds. In 1.12.2, a change or a sign-in with a password right after that could fail, also several times in a row, although the server could be reached and never got it. Now every change gets a new connection. It still goes out only once.
+- The messages after removing a server, when it couldn't be signed out there or an old file couldn't be deleted, are shorter, so that they aren't cut off.
+
 ## v1.12.2 (2026-12-26)
 
 Checked on a Galaxy S9 before this release, in English, with test builds of this version and a stand-in for a Synapse server on a computer: the update from 1.12.1 with the PIN still working and a wrong one refused; the app lock turned off and on again, each with a restart; "Forgot PIN?", after which no server, login or PIN was left on the phone; a damaged list of servers, with and without its second copy, and damaged settings, which "Try again" brought back; a notice to one user with a server that takes it and hangs up, sent six times by 1.12.1 and once now; and an e-mail address added while the server's answer didn't hold the account's list: 1.12.1 removed the others, now nothing is changed, and with a proper answer the others stay. The phone's own screen lock was a stand-in: this phone has none. The repair for "Wrong PIN" from 1.12.1, as released in MemoCtrl 0.16.1, brought one phone with this fault back in.

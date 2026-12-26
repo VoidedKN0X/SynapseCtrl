@@ -72,7 +72,7 @@
     <string name="remove_server_title">%1$s verwijderen?</string>
     <string name="remove_server_body">SynapseCtrl vergeet deze server en wist het toegangstoken van de telefoon, en meldt dat token daarna af op de server, zodat het daar ook niet meer werkt. Verder verandert er niets op de server.</string>
     <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
-    <string name="remove_aside_left">%1$s is verwijderd. Een beschadigd bestand waar eerdere aanmeldingen in kunnen staan, kon niet gewist worden. Het staat nog op deze telefoon, met de aanmeldingen versleuteld.</string>
+    <string name="remove_aside_left">%1$s is weg, maar een beschadigd bestand met oude logins staat er nog.</string>
     <string name="read_only_mode">Alleen-lezenmodus</string>
     <string name="read_only_mode_subtitle">Verberg elke actie die iets op deze server verandert, en weiger er een te versturen</string>
     <string name="connection_problem">Verbindingsprobleem</string>
@@ -249,7 +249,7 @@
     <string name="token_hint">Van een beheerdersaccount. Het wordt afgemeld wanneer je deze server verwijdert, dus plak niet het token dat je chat-app gebruikt.</string>
     <string name="admin_confirmed">Serverbeheerder</string>
     <string name="read_only_mode_footer">De alleen-lezenmodus verbergt elke schrijfactie en weigert er een te versturen, ook als een scherm ze nog toont.</string>
-    <string name="logout_failed">%1$s is verwijderd, maar het toegangstoken kon niet afgemeld worden op de server. Meld het daar zelf af (het apparaat \"SynapseCtrl (Android)\" van je beheerdersaccount).</string>
+    <string name="logout_failed">%1$s is weg, maar mogelijk nog aangemeld op de server. Meld daar \"SynapseCtrl (Android)\" af.</string>
     <string name="error_token">Het toegangstoken werkt niet meer (afgemeld of verlopen). Meld je opnieuw aan.</string>
     <string name="error_not_admin">Dit account is geen serverbeheerder. Maak het beheerder op de server (zie de README), of meld je aan met een beheerdersaccount.</string>
     <string name="error_admin_api">%1$s antwoordt, maar niet op /_synapse/admin (HTTP %2$d). Als je de admin-API tot je eigen netwerk beperkt hebt, gebruik hier dan het LAN-adres van Synapse, zoals http://192.168.0.10:8008.</string>

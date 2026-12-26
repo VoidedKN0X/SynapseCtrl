@@ -72,7 +72,7 @@
     <string name="remove_server_title">Supprimer %1$s ?</string>
     <string name="remove_server_body">SynapseCtrl oublie ce serveur et supprime son jeton d\'accès du téléphone, puis déconnecte ce jeton sur le serveur : il cesse donc aussi de fonctionner là-bas. Rien d\'autre ne change sur le serveur.</string>
     <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
-    <string name="remove_aside_left">%1$s a été supprimé. Un fichier endommagé qui peut contenir d\'anciennes connexions n\'a pas pu être supprimé. Il est encore sur ce téléphone, les connexions y sont chiffrées.</string>
+    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé avec d\'anciens accès reste ici.</string>
     <string name="read_only_mode">Mode lecture seule</string>
     <string name="read_only_mode_subtitle">Masquer toute action qui modifie quelque chose sur ce serveur, et refuser de l\'envoyer</string>
     <string name="connection_problem">Problème de connexion</string>
@@ -249,7 +249,7 @@
     <string name="token_hint">D\'un compte admin. Il sera déconnecté quand vous supprimerez ce serveur : ne collez donc pas le jeton utilisé par votre app de chat.</string>
     <string name="admin_confirmed">Admin du serveur</string>
     <string name="read_only_mode_footer">Le mode lecture seule masque toute action d\'écriture et refuse de l\'envoyer, même si un écran l\'affiche encore.</string>
-    <string name="logout_failed">%1$s a été supprimé, mais son jeton d\'accès n\'a pas pu être déconnecté sur le serveur. Déconnectez-le vous-même là-bas (l\'appareil \"SynapseCtrl (Android)\" de votre compte admin).</string>
+    <string name="logout_failed">%1$s supprimé, mais peut-être encore connecté au serveur. Déconnectez-y \"SynapseCtrl (Android)\".</string>
     <string name="error_token">Le jeton d\'accès ne fonctionne plus (déconnecté ou expiré). Reconnectez-vous.</string>
     <string name="error_not_admin">Ce compte n\'est pas admin du serveur. Rendez-le admin sur le serveur (voir le README), ou connectez-vous avec un compte admin.</string>
     <string name="error_admin_api">%1$s répond, mais pas sur /_synapse/admin (HTTP %2$d). Si vous avez limité l\'API admin à votre réseau, utilisez ici l\'adresse locale de Synapse, comme http://192.168.0.10:8008.</string>

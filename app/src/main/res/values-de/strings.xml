@@ -72,7 +72,7 @@
     <string name="remove_server_title">%1$s entfernen?</string>
     <string name="remove_server_body">SynapseCtrl vergisst diesen Server und löscht sein Zugriffstoken vom Smartphone. Danach meldet es das Token auf dem Server ab, sodass es dort auch nicht mehr funktioniert. Sonst ändert sich nichts auf dem Server.</string>
     <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
-    <string name="remove_aside_left">%1$s wurde entfernt. Eine beschädigte Datei, die frühere Anmeldungen enthalten kann, konnte nicht gelöscht werden. Sie ist noch auf diesem Telefon, die Anmeldungen darin sind verschlüsselt.</string>
+    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit alten Logins ist noch da.</string>
     <string name="read_only_mode">Nur-Lesen-Modus</string>
     <string name="read_only_mode_subtitle">Jede Aktion ausblenden, die auf diesem Server etwas ändert, und ihr Senden verweigern</string>
     <string name="connection_problem">Verbindungsproblem</string>
@@ -249,7 +249,7 @@
     <string name="token_hint">Von einem Admin-Konto. Es wird abgemeldet, wenn du diesen Server entfernst, füge also nicht das Token ein, das deine Chat-App nutzt.</string>
     <string name="admin_confirmed">Server-Admin</string>
     <string name="read_only_mode_footer">Der Nur-Lesen-Modus blendet jede Schreibaktion aus und verweigert ihr Senden, auch wenn ein Bildschirm sie noch zeigt.</string>
-    <string name="logout_failed">%1$s wurde entfernt, aber sein Zugriffstoken konnte auf dem Server nicht abgemeldet werden. Melde es dort selbst ab (das Gerät \"SynapseCtrl (Android)\" deines Admin-Kontos).</string>
+    <string name="logout_failed">%1$s ist entfernt, aber am Server vielleicht noch angemeldet. Melde dort \"SynapseCtrl (Android)\" ab.</string>
     <string name="error_token">Das Zugriffstoken funktioniert nicht mehr (abgemeldet oder abgelaufen). Melde dich erneut an.</string>
     <string name="error_not_admin">Dieses Konto ist kein Server-Admin. Mach es auf dem Server zum Admin (siehe README) oder melde dich mit einem Admin-Konto an.</string>
     <string name="error_admin_api">%1$s antwortet, aber nicht unter /_synapse/admin (HTTP %2$d). Wenn du die Admin-API auf dein Netzwerk beschränkt hast, nutze hier die LAN-Adresse von Synapse, etwa http://192.168.0.10:8008.</string>

@@ -281,7 +281,7 @@ class SynapseClient(
                 .apply { if (auth) header("Authorization", "Bearer $token") }
                 .build()
             try {
-                http.newCall(request).execute().use { parse(it, api) }
+                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it, api) }
             } catch (e: IOException) {
                 throw if (write && once?.sent == true && (e !is ApiError || e is ApiError.Unreachable)) ApiError.NoAnswer(e) else ApiError.fromIo(e)
             }
