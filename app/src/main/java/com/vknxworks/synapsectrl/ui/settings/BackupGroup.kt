@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.vknxworks.synapsectrl.BuildConfig
 import com.vknxworks.synapsectrl.R
 import com.vknxworks.synapsectrl.container
+import com.vknxworks.synapsectrl.data.ChosenFile
 import com.vknxworks.synapsectrl.data.settings.BackupFormatException
 import com.vknxworks.synapsectrl.data.settings.SettingsBackup
 import com.vknxworks.synapsectrl.data.settings.SettingsBackups
@@ -50,9 +51,10 @@ fun BackupGroup() {
             val ok = runCatching {
                 val text = SettingsBackups.export(c.settings.saved() ?: throw IOException("can't be read"), c.notifySettings.savedNow() ?: throw IOException("can't be read"), BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException()
+                    ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
+            if (!ok) withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             Toast.makeText(context, if (ok) R.string.backup_saved else R.string.backup_save_failed, Toast.LENGTH_LONG).show()
         }
     }
