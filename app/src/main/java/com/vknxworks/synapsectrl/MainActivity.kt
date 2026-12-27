@@ -27,6 +27,12 @@ import com.vknxworks.synapsectrl.ui.components.ScreenPrivacy
 import com.vknxworks.synapsectrl.ui.nav.AppRoot
 import com.vknxworks.synapsectrl.ui.theme.SynapseCtrlTheme
 
+/**
+ * Whether this process has shown the app before. Opened from the recent apps after Android ended it, the app comes back
+ * with its saved state: that is opening it too, turning the phone isn't.
+ */
+private var openedBefore = false
+
 class MainActivity : ComponentActivity() {
     private val handledIntents = HandledIntents()
 
@@ -52,8 +58,9 @@ class MainActivity : ComponentActivity() {
         }
         if (savedInstanceState == null) {
             container.cleanUpRemovedWidget()
-            container.sessions.newStart()
         }
+        if (savedInstanceState == null || !openedBefore) container.sessions.newStart()
+        openedBefore = true
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             // "Hide in screenshots": FLAG_SECURE (also blanks the Recents preview). Always on, whatever the
