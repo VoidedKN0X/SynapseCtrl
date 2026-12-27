@@ -17,6 +17,7 @@ Not checked on a phone yet.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - On the PIN page, a long message that goes away no longer moves the keys. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A long name of a setting isn't cut off after two lines any more with large text.
+- The explanation under a switch in the settings isn't cut off any more with large text.
 - A settings file that can't be written no longer leaves an empty or half file behind.
 
 ## v1.12.2 (2026-12-26)

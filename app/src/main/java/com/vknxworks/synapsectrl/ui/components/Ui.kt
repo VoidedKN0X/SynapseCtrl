@@ -199,6 +199,9 @@ fun GroupRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    // A row that only shows something (a room's access rules, its details) shows all of it: there is no
+    // other place to read it. A row that opens something keeps to a short description.
+    subtitleLines: Int = if (onClick == null) Int.MAX_VALUE else 6,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -223,9 +226,7 @@ fun GroupRow(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // A row that only shows something (a room's access rules, its details) shows all of it: there is no
-                    // other place to read it. A row that opens something keeps to a short description.
-                    maxLines = if (onClick == null) Int.MAX_VALUE else 6,
+                    maxLines = subtitleLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -241,7 +242,8 @@ fun GroupRow(
 
 @Composable
 fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
-    GroupRow(title, subtitle, icon, onClick = { onChange(!checked) }) {
+    // What a switch does is only said here, so all of it shows, also with large text.
+    GroupRow(title, subtitle, icon, onClick = { onChange(!checked) }, subtitleLines = Int.MAX_VALUE) {
         CtrlSwitch(checked, onCheckedChange = onChange)
     }
 }
