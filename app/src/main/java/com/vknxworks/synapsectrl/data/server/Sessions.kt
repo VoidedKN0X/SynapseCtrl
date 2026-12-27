@@ -101,10 +101,13 @@ class Sessions(
         active.value?.server?.id?.let(signIns::tryAgain)
     }
 
-    /** The app was opened. */
+    /**
+     * The app was opened: an error from before is looked at again. Android can have started the program hours ago for a
+     * background check, when there was no connection.
+     */
     fun newStart() {
         signIns.newStart()
-        if (_connection.value.error is ApiError.Unauthorized) refreshStatus()
+        if (_connection.value.error != null) refreshStatus()
     }
 
     fun clientFor(server: Server): SynapseClient = SynapseClient(
