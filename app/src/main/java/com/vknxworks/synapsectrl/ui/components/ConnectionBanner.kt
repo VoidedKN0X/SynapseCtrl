@@ -44,6 +44,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
     val connection by c.sessions.connection.collectAsStateWithLifecycle()
     val server = active?.server ?: return
     val error = connection.error ?: return
+    AgainOnReturn(error) { c.sessions.refreshStatus() }
 
     val needsSetup = error is ApiError.PinMismatch || error is ApiError.Unauthorized || (error is ApiError.LoginLost && !error.busy) ||
         error is ApiError.UntrustedCertificate || error is ApiError.Redirect || error is ApiError.CleartextRefused ||

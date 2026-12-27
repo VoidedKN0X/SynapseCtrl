@@ -56,6 +56,7 @@ import com.vknxworks.synapsectrl.R
 import com.vknxworks.synapsectrl.container
 import com.vknxworks.synapsectrl.data.api.Api
 import com.vknxworks.synapsectrl.data.api.ApiError
+import com.vknxworks.synapsectrl.ui.components.AgainOnReturn
 import com.vknxworks.synapsectrl.ui.components.CtrlAlertDialog
 import com.vknxworks.synapsectrl.ui.components.CtrlCard
 import com.vknxworks.synapsectrl.ui.components.CtrlFilterChip
@@ -297,6 +298,7 @@ fun Loading(modifier: Modifier = Modifier) {
 fun ErrorBlock(error: Throwable, onRetry: () -> Unit) {
     val context = LocalContext.current
     val host = context.container.sessions.active.value?.server?.host.orEmpty()
+    AgainOnReturn(error, onRetry)
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(errorMessage(context, error, host), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         CtrlTextButton(onClick = { context.container.sessions.tryAgain(); onRetry() }) { Text(stringResource(R.string.retry)) }
