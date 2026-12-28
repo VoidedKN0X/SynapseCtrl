@@ -2,7 +2,7 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
-## v1.12.3 (2026-12-28)
+## v1.12.3 (2026-12-29)
 
 Checked before this release was published, with a made-up Synapse server on a computer and test builds shrunk like the released one, without a crash of SynapseCtrl.
 
