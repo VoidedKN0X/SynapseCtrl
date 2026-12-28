@@ -1,6 +1,10 @@
 package com.vknxworks.synapsectrl.ui.components
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.synapsectrl.ui.theme.IslandShapes
 import com.vknxworks.synapsectrl.ui.theme.islandToggle
 import com.vknxworks.synapsectrl.ui.theme.islandTrack
@@ -442,7 +446,7 @@ fun CtrlAlertDialog(
         modifier = modifier.border(CardBorder, CtrlShapes.Hero),
         dismissButton = dismissButton,
         icon = icon,
-        title = title,
+        title = title?.let { titleWithRoom(it, text != null) },
         text = text,
         shape = CtrlShapes.Hero,
         containerColor = CtrlColors.Surface,
@@ -452,6 +456,14 @@ fun CtrlAlertDialog(
         tonalElevation = 0.dp,
         properties = if (secure) DialogProperties(securePolicy = SecureFlagPolicy.SecureOn) else DialogProperties(),
     )
+}
+
+/** A title takes at most a quarter of the window, and scrolls beyond that: with the largest text and the phone on its side it left no room for the text below. */
+@Composable
+private fun titleWithRoom(title: @Composable () -> Unit, hasText: Boolean): @Composable () -> Unit {
+    if (!hasText) return title
+    val most = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 4).toDp() }
+    return { Box(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) { title() } }
 }
 
 /**
