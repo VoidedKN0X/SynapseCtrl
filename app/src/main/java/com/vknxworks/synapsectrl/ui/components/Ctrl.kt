@@ -1,6 +1,10 @@
 package com.vknxworks.synapsectrl.ui.components
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
@@ -437,6 +441,8 @@ fun CtrlAlertDialog(
     guard: Boolean = false,
 ) {
     if (!windowAllowed()) return
+    // In a low window (a phone on its side) icon, title and text scroll together: with large text the title alone left no room for the text.
+    val low = text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -445,9 +451,9 @@ fun CtrlAlertDialog(
         },
         modifier = modifier.border(CardBorder, CtrlShapes.Hero),
         dismissButton = dismissButton,
-        icon = icon,
-        title = title?.let { titleWithRoom(it, text != null) },
-        text = text,
+        icon = icon.takeUnless { low },
+        title = title.takeUnless { low },
+        text = if (low) ({ AllScrolls(icon, title, text) }) else text,
         shape = CtrlShapes.Hero,
         containerColor = CtrlColors.Surface,
         iconContentColor = CtrlColors.AccentText,
@@ -458,12 +464,14 @@ fun CtrlAlertDialog(
     )
 }
 
-/** A title takes at most a quarter of the window, and scrolls beyond that: with the largest text and the phone on its side it left no room for the text below. */
 @Composable
-private fun titleWithRoom(title: @Composable () -> Unit, hasText: Boolean): @Composable () -> Unit {
-    if (!hasText) return title
-    val most = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 4).toDp() }
-    return { Box(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) { title() } }
+private fun AllScrolls(icon: (@Composable () -> Unit)?, title: (@Composable () -> Unit)?, text: (@Composable () -> Unit)?) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = if (icon != null) Alignment.CenterHorizontally else Alignment.Start) {
+        icon?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.AccentText, it) }
+        title?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { ProvideTextStyle(MaterialTheme.typography.headlineSmall, it) } }
+        // The text can hold a part that scrolls by itself. That needs a limit, and this one is never reached.
+        Box(Modifier.heightIn(max = 4000.dp)) { text?.invoke() }
+    }
 }
 
 /**
