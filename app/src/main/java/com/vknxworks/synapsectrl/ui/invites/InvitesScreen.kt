@@ -265,7 +265,7 @@ private fun TokenDialog(
         secure = true,
         title = { Text(if (existing == null) stringResource(R.string.new_token) else existing.token) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (existing == null) {
                     CtrlTextField(
                         value = token, onValueChange = { token = it.trim() }, singleLine = true,

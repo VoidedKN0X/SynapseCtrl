@@ -497,7 +497,7 @@ private fun ResetPasswordDialog(userId: String, onDismiss: () -> Unit, onConfirm
         secure = true,
         title = { Text(stringResource(R.string.reset_password)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.reset_password_body, userId), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 CtrlTextField(value = password, onValueChange = { password = it }, singleLine = true, textStyle = CtrlType.Data, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -519,7 +519,7 @@ fun TextInputDialog(title: String, initial: String, hint: String, onDismiss: () 
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 CtrlTextField(value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
@@ -539,7 +539,7 @@ private fun RateLimitDialog(current: RateLimit?, onDismiss: () -> Unit, onClear:
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rate_limit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.rate_limit_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 CtrlTextField(
                     value = mps, onValueChange = { mps = it.filter(Char::isDigit) }, singleLine = true,

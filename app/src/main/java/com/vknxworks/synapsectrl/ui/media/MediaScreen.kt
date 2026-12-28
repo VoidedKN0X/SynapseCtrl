@@ -316,7 +316,7 @@ private fun QuarantineByIdDialog(defaultServer: String, onDismiss: () -> Unit, o
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.quarantine_by_id)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.quarantine_by_id_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 CtrlTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text("mxc://$defaultServer/…") }, modifier = Modifier.fillMaxWidth())
             }

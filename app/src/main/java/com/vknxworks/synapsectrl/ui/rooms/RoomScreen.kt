@@ -378,7 +378,7 @@ private fun KickDialog(userId: String, onDismiss: () -> Unit, onConfirm: (String
         guard = true,
         title = { Text(stringResource(R.string.kick_title, userId)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.kick_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 CtrlTextField(value = reason, onValueChange = { reason = it }, label = { Text(stringResource(R.string.reason_optional)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
@@ -469,7 +469,7 @@ private fun DeleteProgressDialog(deleteId: String, onClose: () -> Unit) {
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (gone) {
                     Text(stringResource(R.string.delete_status_gone), color = Health.warn)
                 } else if (s?.finished != true) {

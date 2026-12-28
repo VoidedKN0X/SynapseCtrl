@@ -18,6 +18,7 @@ Not checked on a phone yet.
 - On the PIN page, a long message that goes away no longer moves the keys. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A long name of a setting isn't cut off after two lines any more with large text.
 - The explanation under a switch in the settings isn't cut off any more with large text.
+- A question whose words don't fit on the screen, with large text or the phone on its side, scrolls. The end of it was cut off.
 - A settings file that can't be written no longer leaves an empty or half file behind.
 
 ## v1.12.2 (2026-12-26)

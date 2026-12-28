@@ -287,7 +287,7 @@ fun PurgeProgressDialog(purgeId: String, onClose: () -> Unit) {
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (gone) {
                     Text(stringResource(R.string.purge_status_gone), color = Health.warn)
                 } else if (s?.finished != true) {
