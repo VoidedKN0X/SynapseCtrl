@@ -2,6 +2,15 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.4 (2026-12-29)
+
+Checked on a Samsung Galaxy S9 before this release was published, with a made-up Synapse server on a computer and test builds shrunk like the released one, without a crash of SynapseCtrl: the update from 1.12.3 with the app lock on, where the PIN and the server were kept; a wrong PIN, the PIN page on its side, Cancel and Back while the lock is saved, and the lock off and on again; and the new icon on Android's own app info page, light and dark.
+
+**Not tried:** the themed icon on a home screen, a real Synapse server, and a real fingerprint.
+
+### Fixed
+- The app icon had a black patch between its dots; now only the lines are there, also in the themed icon. Nothing else in the app changed.
+
 ## v1.12.3 (2026-12-29)
 
 Checked before this release was published, with a made-up Synapse server on a computer and test builds shrunk like the released one, without a crash of SynapseCtrl.
