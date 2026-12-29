@@ -31,6 +31,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **App shortcuts**: New invite, Users, Reports.
 - **Safe by design:** read-only mode per server, a confirmation for every change, the user or room ID typed in for deactivating, deleting a room and deleting old local media, app lock with **Confirm changes**, certificate pinning, **Hide in screenshots** and **Hide in recent apps**, and access tokens encrypted with the Android Keystore (in the phone's secure hardware). A password you copy is marked as sensitive for the keyboard and leaves the clipboard again after a minute.
 - **Back up and restore settings** to a file: the privacy switches and the notification choices, never servers, tokens, the PIN or certificates.
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **In English, Dutch, French and German**, following your phone's language.
 - **Several servers**, and sign-in with an admin password (SynapseCtrl gets its own token and never stores the password) or a pasted access token.
 
@@ -217,13 +218,11 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 
 SynapseCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Starring the repo and [reporting bugs](https://github.com/VoidedKN0X/SynapseCtrl/issues/new/choose) helps too: pick **Bug report** or **Feature request** and fill in the form.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 In the app, the **About** section at the bottom of the **You** page (tap your profile picture) has **Support SynapseCtrl** and **Report a bug** rows that open these pages.
 
 ## The Ctrl series
 
-Native apps for self-hosted services and everyday tools, all with the same "Ctrl / Pulse" design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
+Native apps for self-hosted services and everyday tools, all with the same Ctrl Tonal design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
 
 | App | What it's for | Android | Linux |
 | --- | --- | --- | --- |
@@ -284,6 +283,6 @@ Native apps for self-hosted services and everyday tools, all with the same "Ctrl
 
 SynapseCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The bundled [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1 (see `FONT-LICENSE-JetBrainsMono.txt`).
+The app uses your phone's own fonts; none are bundled.
 
 SynapseCtrl is an independent app and isn't made by or affiliated with Element (New Vector Ltd) or The Matrix.org Foundation. Matrix and Synapse are trademarks of their owners.
