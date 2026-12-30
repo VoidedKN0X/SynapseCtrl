@@ -1,4 +1,5 @@
 package com.vknxworks.synapsectrl.ui.setup
+import androidx.compose.foundation.layout.FlowRow
 import com.vknxworks.synapsectrl.ui.components.NoAutofill
 
 import androidx.compose.ui.Alignment
@@ -301,7 +302,7 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CtrlFilterChip(signIn == SignIn.PASSWORD, { signIn = SignIn.PASSWORD; error = null }, { Text(stringResource(R.string.signin_password)) })
                         CtrlFilterChip(signIn == SignIn.TOKEN, { signIn = SignIn.TOKEN; error = null }, { Text(stringResource(R.string.signin_token)) })
                     }

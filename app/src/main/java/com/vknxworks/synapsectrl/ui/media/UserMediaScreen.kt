@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Description
@@ -142,35 +144,37 @@ fun UserMediaScreen(userId: String) {
     val client = active?.client ?: return
     selected?.let { m ->
         CtrlSheet(onDismissRequest = { selected = null }) {
-            Text(m.uploadName ?: m.mediaId, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Text("mxc://$serverName/${m.mediaId}", style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp))
-            Group {
-                GroupRow(stringResource(R.string.copy_mxc), onClick = {
-                    copySensitive(context, m.mediaId, "mxc://$serverName/${m.mediaId}")
-                    selected = null
-                    actions.say(context.getString(R.string.copied))
-                })
-                if (!readOnly) {
-                    val quarantined = m.quarantinedBy != null
-                    GroupRow(
-                        stringResource(if (quarantined) R.string.unquarantine else R.string.quarantine),
-                        stringResource(if (quarantined) R.string.unquarantine_subtitle else R.string.quarantine_one_subtitle),
-                        icon = Icons.Outlined.GppBad,
-                        onClick = {
-                            selected = null
-                            actions.run(context.getString(if (quarantined) R.string.done_unquarantined else R.string.done_quarantined_one), after = { reload++ }) {
-                                client.setMediaQuarantined(serverName, m.mediaId, !quarantined)
-                            }
-                        },
-                    )
-                    GroupRow(
-                        stringResource(R.string.delete_file), stringResource(R.string.delete_file_subtitle),
-                        titleColor = MaterialTheme.colorScheme.error,
-                        onClick = { selected = null; deleting = m },
-                    )
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(m.uploadName ?: m.mediaId, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text("mxc://$serverName/${m.mediaId}", style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp))
+                Group {
+                    GroupRow(stringResource(R.string.copy_mxc), onClick = {
+                        copySensitive(context, m.mediaId, "mxc://$serverName/${m.mediaId}")
+                        selected = null
+                        actions.say(context.getString(R.string.copied))
+                    })
+                    if (!readOnly) {
+                        val quarantined = m.quarantinedBy != null
+                        GroupRow(
+                            stringResource(if (quarantined) R.string.unquarantine else R.string.quarantine),
+                            stringResource(if (quarantined) R.string.unquarantine_subtitle else R.string.quarantine_one_subtitle),
+                            icon = Icons.Outlined.GppBad,
+                            onClick = {
+                                selected = null
+                                actions.run(context.getString(if (quarantined) R.string.done_unquarantined else R.string.done_quarantined_one), after = { reload++ }) {
+                                    client.setMediaQuarantined(serverName, m.mediaId, !quarantined)
+                                }
+                            },
+                        )
+                        GroupRow(
+                            stringResource(R.string.delete_file), stringResource(R.string.delete_file_subtitle),
+                            titleColor = MaterialTheme.colorScheme.error,
+                            onClick = { selected = null; deleting = m },
+                        )
+                    }
                 }
+                Box(Modifier.navigationBarsPadding().padding(bottom = 16.dp))
             }
-            Box(Modifier.navigationBarsPadding().padding(bottom = 16.dp))
         }
     }
     deleting?.let { m ->

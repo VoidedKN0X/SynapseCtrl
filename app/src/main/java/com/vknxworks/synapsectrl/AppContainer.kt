@@ -7,6 +7,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.vknxworks.synapsectrl.data.api.SignIns
 import com.vknxworks.synapsectrl.data.api.WriteGuard
 import com.vknxworks.synapsectrl.data.lock.LockVault
+import com.vknxworks.synapsectrl.data.lock.SealNow
 import com.vknxworks.synapsectrl.data.notify.CheckStore
 import com.vknxworks.synapsectrl.data.notify.Notifier
 import com.vknxworks.synapsectrl.data.notify.NotifySettingsRepository
@@ -59,10 +60,13 @@ class AppContainer(val context: Context) {
     /** The app lock is locked: the access tokens are sealed and requests wait. Locked from the start when the lock is on. */
     val locked = MutableStateFlow(vault.enabled)
 
+    /** [sealing] for whoever writes a token, also while the lock is being turned off. */
+    private val sealNow = SealNow(::sealing)
+
     val serverStore = ServerStore(context, vault).apply {
         // Background checks sign in while SynapseCtrl is locked, so with them on the access tokens stay
         // encrypted with the Keystore only (as without the app lock).
-        sealPolicy = { sealing() }
+        sealPolicy = { sealNow() }
     }
 
     /** Passwords are sealed with the app lock: the lock is on and background checks are off. */
@@ -124,7 +128,7 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) {
             vault.setUp(pin)
             // The PIN counts from here on; what fails now is done at the next unlock.
-            runCatching { serverStore.applySealing(sealing()) }
+            runCatching { serverStore.applySealing() }
         }
         locked.value = false
     }
@@ -142,10 +146,11 @@ class AppContainer(val context: Context) {
     /** Turns the app lock off (after the PIN was confirmed): access tokens go back to Keystore-only encryption. */
     suspend fun disableLock() {
         withContext(Dispatchers.Default) {
-            vault.turnOff(
+            sealNow.turnOff(
+                vault,
                 // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-                sealAgain = { withContext(NonCancellable) { runCatching { serverStore.applySealing(sealing()) } } },
-            ) { serverStore.applySealing(false) }
+                sealAgain = { withContext(NonCancellable) { runCatching { serverStore.applySealing() } } },
+            ) { serverStore.applySealing() }
         }
         locked.value = false
         // The lock is off already, and without it this switch does nothing.
@@ -181,7 +186,7 @@ class AppContainer(val context: Context) {
         locked.value = false
         // Seal any password left unsealed (SynapseCtrl stopped between setting up the lock and sealing them),
         // and match background checks turned on or off since.
-        if (vault.enabled) appScope.launch { runCatching { serverStore.applySealing(sealing()) } }
+        if (vault.enabled) appScope.launch { runCatching { serverStore.applySealing() } }
     }
 
     /**
@@ -206,7 +211,7 @@ class AppContainer(val context: Context) {
     init {
         AppLock.onLocked = { onLocked() }
         // Without the lock's seal nothing else moves the tokens to a new Keystore key, while the old one still works.
-        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { serverStore.applySealing(false) } }
+        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { serverStore.applySealing() } }
         // Background checks follow their settings; turning them on or off unseals or seals the
         // access tokens again (only possible while unlocked, where the settings are).
         appScope.launch {
@@ -234,7 +239,7 @@ class AppContainer(val context: Context) {
                 val polling = s.polling
                 NotifyWorker.schedule(context, s)
                 // What fails now is done at the next unlock.
-                if (vault.isOpen) withContext(Dispatchers.Default) { runCatching { serverStore.applySealing(vault.enabled && !polling) } }
+                if (vault.isOpen) withContext(Dispatchers.Default) { runCatching { serverStore.applySealing { sealNow { vault.enabled && !polling } } } }
             }
         }
         // "Confirm changes": every request that could change something asks for the fingerprint or PIN first.

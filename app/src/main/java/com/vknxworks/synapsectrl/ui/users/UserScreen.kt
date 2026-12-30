@@ -1,4 +1,6 @@
 package com.vknxworks.synapsectrl.ui.users
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalDensity
 import com.vknxworks.synapsectrl.ui.theme.EggKind
 import com.vknxworks.synapsectrl.ui.theme.rememberEgg
 
@@ -500,7 +502,7 @@ private fun ResetPasswordDialog(userId: String, onDismiss: () -> Unit, onConfirm
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.reset_password_body, userId), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 CtrlTextField(value = password, onValueChange = { password = it }, singleLine = true, textStyle = CtrlType.Data, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CtrlTextButton(onClick = { password = strongPassword() }) { Text(stringResource(R.string.generate)) }
                     CtrlTextButton(onClick = { copySecret(context, userId, password) }) { Text(stringResource(R.string.copy)) }
                 }
@@ -539,7 +541,8 @@ private fun RateLimitDialog(current: RateLimit?, onDismiss: () -> Unit, onClear:
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rate_limit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // A label that takes two lines at large text reaches above its field.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 22.dp else 10.dp)) {
                 Text(stringResource(R.string.rate_limit_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 CtrlTextField(
                     value = mps, onValueChange = { mps = it.filter(Char::isDigit) }, singleLine = true,

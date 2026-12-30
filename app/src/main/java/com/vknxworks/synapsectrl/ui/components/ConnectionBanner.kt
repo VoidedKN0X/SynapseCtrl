@@ -3,6 +3,7 @@ package com.vknxworks.synapsectrl.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,7 +69,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (needsSetup) {
                     CtrlTextButton(onClick = { nav.navigate(EditServerRoute(server.id)) }) {
                         Text(

@@ -3,6 +3,7 @@ package com.vknxworks.synapsectrl.ui.users
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -122,7 +123,7 @@ fun CreateUserScreen() {
                         textStyle = CtrlType.Data,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CtrlTextButton(onClick = { password = strongPassword() }) { Text(stringResource(R.string.generate)) }
                         CtrlTextButton(onClick = {
                             copySecret(context, userId, password)

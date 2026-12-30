@@ -1,4 +1,5 @@
 package com.vknxworks.synapsectrl.ui.components
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
@@ -125,7 +126,7 @@ fun CtrlWordmark(modifier: Modifier = Modifier) {
 /** A section label: JetBrains Mono, upper case, wide tracking, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** An 8dp square status dot. */
@@ -447,10 +448,13 @@ fun CtrlAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             GuardWindow(guard)
-            confirmButton()
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
         },
         modifier = modifier.border(CardBorder, CtrlShapes.Hero),
-        dismissButton = dismissButton,
         icon = icon.takeUnless { low },
         title = title.takeUnless { low },
         text = if (low) ({ AllScrolls(icon, title, text) }) else text,

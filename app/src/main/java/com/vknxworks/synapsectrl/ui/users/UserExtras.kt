@@ -2,6 +2,7 @@ package com.vknxworks.synapsectrl.ui.users
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -98,7 +100,7 @@ fun ThreepidsDialog(user: AdminUser, onDismiss: () -> Unit, onSave: (List<Threep
                         CtrlTextButton(onClick = { list.remove(t) }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CtrlFilterChip(!phone, { phone = false; typed = "" }, { Text(stringResource(R.string.threepid_email)) })
                     CtrlFilterChip(phone, { phone = true; typed = "" }, { Text(stringResource(R.string.threepid_phone)) })
                 }
@@ -148,7 +150,8 @@ fun RedactUserDialog(user: AdminUser, rooms: Int?, onDismiss: () -> Unit, onConf
         onDismiss = onDismiss,
         onConfirm = { if (n != null) onConfirm(reason.trim().ifBlank { null }, n) },
         extra = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // A label that takes two lines at large text reaches above its field.
+            Column(verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 22.dp else 8.dp)) {
                 CtrlTextField(
                     value = reason, onValueChange = { reason = it }, singleLine = true,
                     label = { Text(stringResource(R.string.redact_user_reason)) }, modifier = Modifier.fillMaxWidth(),

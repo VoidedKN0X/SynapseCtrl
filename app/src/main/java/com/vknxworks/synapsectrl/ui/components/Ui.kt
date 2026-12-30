@@ -201,7 +201,7 @@ fun GroupRow(
     onClick: (() -> Unit)? = null,
     // A row that only shows something (a room's access rules, its details) shows all of it: there is no
     // other place to read it. A row that opens something keeps to a short description.
-    subtitleLines: Int = if (onClick == null) Int.MAX_VALUE else 6,
+    subtitleLines: Int = if (onClick == null) Int.MAX_VALUE else 10,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -220,7 +220,7 @@ fun GroupRow(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 6, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,

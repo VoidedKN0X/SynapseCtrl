@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -237,14 +239,16 @@ private fun UserReportList(actions: ScreenActions) {
     selected?.let { r ->
         val local = r.targetUserId.endsWith(":${server?.serverName}")
         CtrlSheet(onDismissRequest = { selected = null }) {
-            Text(r.targetUserId, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Text(r.reason ?: stringResource(R.string.report_no_reason), modifier = Modifier.padding(horizontal = 24.dp))
-            Text(formatDateTime(context, r.receivedTs), style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
-            Group {
-                if (local) GroupRow(stringResource(R.string.open_user), stringResource(R.string.open_user_subtitle), showChevron = true, onClick = { selected = null; nav.navigate(UserRoute(r.targetUserId)) })
-                if (server?.readOnly == false) GroupRow(stringResource(R.string.delete_report), stringResource(R.string.delete_report_subtitle), titleColor = MaterialTheme.colorScheme.error, onClick = { selected = null; deleting = r })
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(r.targetUserId, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text(r.reason ?: stringResource(R.string.report_no_reason), modifier = Modifier.padding(horizontal = 24.dp))
+                Text(formatDateTime(context, r.receivedTs), style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+                Group {
+                    if (local) GroupRow(stringResource(R.string.open_user), stringResource(R.string.open_user_subtitle), showChevron = true, onClick = { selected = null; nav.navigate(UserRoute(r.targetUserId)) })
+                    if (server?.readOnly == false) GroupRow(stringResource(R.string.delete_report), stringResource(R.string.delete_report_subtitle), titleColor = MaterialTheme.colorScheme.error, onClick = { selected = null; deleting = r })
+                }
+                Box(Modifier.navigationBarsPadding().padding(bottom = 16.dp))
             }
-            Box(Modifier.navigationBarsPadding().padding(bottom = 16.dp))
         }
     }
     deleting?.let { r ->

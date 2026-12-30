@@ -26,7 +26,7 @@ class ServerStoreTest {
         override fun pause() = Unit
     }
 
-    private class Lock(override var isOpen: Boolean = true) : Sealer {
+    private class Lock(override var isOpen: Boolean = true, override var isOn: Boolean = true) : Sealer {
         override fun isSealed(plain: String) = plain.startsWith("<")
         override fun seal(plain: String) = if (isOpen) "<$plain" else null
         override fun open(sealed: String) = if (isOpen) sealed.removePrefix("<") else null
@@ -43,7 +43,7 @@ class ServerStoreTest {
         val before = map.toMap()
         for (sealed in listOf(true, false)) {
             box.failing = 1
-            assertThrows(StorageBusyException::class.java) { store().applySealing(sealed) }
+            assertThrows(StorageBusyException::class.java) { store().applySealing { sealed } }
             assertEquals(before, map)
         }
         box.failing = 1
@@ -57,8 +57,8 @@ class ServerStoreTest {
         box.dead = setOf("old")
         val before = map.toMap()
         val s = store()
-        s.applySealing(true)
-        s.applySealing(false)
+        s.applySealing { true }
+        s.applySealing { false }
         assertEquals(before, map)
         assertEquals(ServerSecrets(unreadable = true), s.secrets("a"))
         assertEquals("Home", s.servers.value.single().name)
@@ -68,7 +68,7 @@ class ServerStoreTest {
     }
 
     @Test fun anOldKeyIsReplacedWhileItStillWorks() {
-        store().applySealing(false)
+        store().applySealing { false }
         assertEquals("new:t1", map["secret_a_token"])
     }
 
@@ -80,7 +80,7 @@ class ServerStoreTest {
 
     @Test fun lockedNothingIsWritten() {
         val s = store()
-        s.applySealing(true)
+        s.applySealing { true }
         assertEquals("new:<t1", map["secret_a_token"])
         seal = true
         lock.isOpen = false
@@ -88,8 +88,19 @@ class ServerStoreTest {
         assertTrue(s.sealedNow("a"))
         assertEquals(ServerSecrets(), s.secrets("a"))
         assertThrows(LockedException::class.java) { s.saveSecrets("a", ServerSecrets("t2")) }
-        assertThrows(LockedException::class.java) { s.applySealing(false) }
+        assertThrows(LockedException::class.java) { s.applySealing { false } }
         assertEquals(before, map)
+    }
+
+    /** Decided outside it, the answer could be out of date when the login is written: see SealNow. */
+    @Test fun whetherToSealIsAskedUnderTheStoresOwnLock() {
+        var asked = 0
+        lateinit var s: ServerStore
+        s = ServerStore(FakePrefs(map), box, lock) { assertTrue(Thread.holdsLock(s)); asked++; true }
+        s.applySealing()
+        s.saveSecrets("a", ServerSecrets("t2"))
+        assertEquals(2, asked)
+        assertEquals("new:<t2", map["secret_a_token"])
     }
 
     @Test fun aDamagedListIsSaidAndKept() {
@@ -131,7 +142,7 @@ class ServerStoreTest {
         val s = start()
         assertTrue(s.damaged && s.unread)
         assertEquals(emptyList<Server>(), s.servers.value)
-        s.applySealing(false)
+        s.applySealing { false }
         s.setActive(null)
         assertEquals("not written over", "x", copy.readText())
         assertFalse(s.readAgain())

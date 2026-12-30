@@ -16,6 +16,7 @@ fun ServerStore(context: Context, vault: LockVault) = ServerStore(
     TwicePrefs.of(context, "servers"),
     KeystoreCrypto,
     object : Sealer {
+        override val isOn get() = vault.enabled
         override val isOpen get() = vault.isOpen
         override fun isSealed(plain: String) = LockVault.isSealed(plain)
         override fun seal(plain: String) = vault.seal(plain)
@@ -37,6 +38,7 @@ class ServerStore(
     /**
      * Whether tokens are sealed with the app lock (AppContainer sets it): with the lock on, unless
      * background checks are on, because those have to sign in while SynapseCtrl is locked.
+     * Asked only under this store's own lock, see [com.vknxworks.synapsectrl.data.lock.SealNow].
      */
     var sealPolicy: () -> Boolean,
 ) {
@@ -168,12 +170,13 @@ class ServerStore(
     fun sealedNow(id: String): Boolean = !lock.isOpen && texts.read(sp.getString(secretKey(id), null)) == Secret.Locked
 
     /**
-     * Seals or unseals every saved token to match [seal] (the app lock was turned on or off), with a new Keystore key
+     * Seals or unseals every saved token to match [sealed], asked once it is this one's turn (the app lock was turned on or off), with a new Keystore key
      * for those that have one from an earlier version. All or nothing: throws when one can't be written the other way
      * now. A token that can't be opened any more stays as it is.
      */
     @Synchronized
-    fun applySealing(seal: Boolean) {
+    fun applySealing(sealed: () -> Boolean = sealPolicy) {
+        val seal = sealed()
         val edit = sp.edit()
         var changed = false
         for ((key, value) in sp.all) {

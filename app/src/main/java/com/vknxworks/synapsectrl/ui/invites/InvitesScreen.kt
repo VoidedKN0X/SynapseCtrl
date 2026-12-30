@@ -1,5 +1,6 @@
 package com.vknxworks.synapsectrl.ui.invites
 
+import androidx.compose.ui.platform.LocalDensity
 import com.vknxworks.synapsectrl.ui.theme.CtrlType
 import com.vknxworks.synapsectrl.data.qr.InviteQr
 import androidx.compose.ui.text.style.TextAlign
@@ -265,7 +266,8 @@ private fun TokenDialog(
         secure = true,
         title = { Text(if (existing == null) stringResource(R.string.new_token) else existing.token) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // A label that takes two lines at large text reaches above its field.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 22.dp else 10.dp)) {
                 if (existing == null) {
                     CtrlTextField(
                         value = token, onValueChange = { token = it.trim() }, singleLine = true,
