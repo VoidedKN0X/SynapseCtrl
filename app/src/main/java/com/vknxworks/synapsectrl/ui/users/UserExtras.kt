@@ -150,8 +150,8 @@ fun RedactUserDialog(user: AdminUser, rooms: Int?, onDismiss: () -> Unit, onConf
         onDismiss = onDismiss,
         onConfirm = { if (n != null) onConfirm(reason.trim().ifBlank { null }, n) },
         extra = {
-            // A label that takes two lines at large text reaches above its field.
-            Column(verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 22.dp else 8.dp)) {
+            // A label that takes two or three lines at large text reaches above its field.
+            Column(verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 40.dp else 8.dp)) {
                 CtrlTextField(
                     value = reason, onValueChange = { reason = it }, singleLine = true,
                     label = { Text(stringResource(R.string.redact_user_reason)) }, modifier = Modifier.fillMaxWidth(),

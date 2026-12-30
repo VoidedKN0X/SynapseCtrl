@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -338,7 +339,8 @@ fun TypedConfirmDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                extra?.invoke()
+                // Room for a label that takes two lines at large text: it reaches above its field.
+                extra?.let { Column(Modifier.padding(top = if (LocalDensity.current.fontScale > 1.3f) 14.dp else 0.dp)) { it() } }
                 Text(stringResource(R.string.type_to_confirm), style = MaterialTheme.typography.bodySmall)
                 Text(expected, style = CtrlType.Data, color = CtrlColors.AccentText)
                 CtrlTextField(
