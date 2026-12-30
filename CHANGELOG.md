@@ -2,6 +2,16 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.5 (2026-12-30)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Turning the app lock off can't lose a server's token any more.** A token saved in the moment the lock went off could be saved with the lock's key, which is deleted right after. This was found by reading the code; nobody has seen it happen.
+- With large text, more of these is shown before it's cut off: the names and explanations of settings and other rows, file names of a user's media, and reports. Buttons that don't fit beside each other go below each other.
+- With very large text, a question's long button and "Cancel" could overlap, so that a tap could land on the wrong one. They now stand under each other, apart.
+- With very large text, the name of a field that takes two lines no longer covers the text above it (rate limit, new registration token, removing messages).
+
 ## v1.12.4 (2026-12-29)
 
 Checked on a Samsung Galaxy S9 before this release was published, with a made-up Synapse server on a computer and test builds shrunk like the released one, without a crash of SynapseCtrl: the update from 1.12.3 with the app lock on, where the PIN and the server were kept; a wrong PIN, the PIN page on its side, Cancel and Back while the lock is saved, and the lock off and on again; and the new icon on Android's own app info page, light and dark.
