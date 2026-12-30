@@ -102,7 +102,7 @@
     <string name="group_privacy">Privacy en beveiliging</string>
     <string name="app_lock">App-vergrendeling</string>
     <string name="app_lock_subtitle">Vraag een app-pincode (en eventueel je vingerafdruk) bij het openen van SynapseCtrl. Zolang de app vergrendeld is, blijven je beheerderstokens versleuteld met de pincode en gaat er niets naar je servers, tenzij je achtergrondcontroles hebt aangezet</string>
-    <string name="app_lock_footer">SynapseCtrl heeft geen analytics of tracking. De app praat alleen met je eigen Synapse-servers.</string>
+    <string name="app_lock_footer">SynapseCtrl heeft geen analytics of tracking. De app praat alleen met je eigen Synapse-servers en, voor de gezondheidscontroles, met de openbare adressen die ze opgeven.</string>
     <string name="app_lock_footer_background">Achtergrondcontroles staan aan, dus die kunnen je servers nog bereiken terwijl SynapseCtrl vergrendeld is: je beheerderstokens zijn dan alleen versleuteld met de Android Keystore, zoals zonder app-vergrendeling. Zet achtergrondcontroles uit bij Meldingen om ze ook met je pincode verzegeld te houden. SynapseCtrl heeft geen analytics of tracking.</string>
     <string name="hide_screenshots">Verbergen in screenshots</string>
     <string name="hide_screenshots_subtitle">Screenshots en schermopnames tonen een leeg scherm</string>

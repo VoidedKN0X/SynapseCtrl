@@ -102,7 +102,7 @@
     <string name="group_privacy">Confidentialité et sécurité</string>
     <string name="app_lock">Verrouillage de l\'app</string>
     <string name="app_lock_subtitle">Demander un code PIN (et éventuellement votre empreinte) à l\'ouverture de SynapseCtrl. Une fois verrouillé, vos jetons d\'accès admin restent chiffrés avec le code PIN et rien n\'est envoyé à vos serveurs, sauf si vous avez activé les vérifications en arrière-plan</string>
-    <string name="app_lock_footer">SynapseCtrl n\'a ni statistiques ni pistage. Il ne communique qu\'avec vos propres serveurs Synapse.</string>
+    <string name="app_lock_footer">SynapseCtrl n\'a ni statistiques ni pistage. Il ne communique qu\'avec vos propres serveurs Synapse et, pour les contrôles de santé, avec les adresses publiques qu\'ils indiquent.</string>
     <string name="app_lock_footer_background">Les vérifications en arrière-plan sont activées : elles peuvent donc toujours joindre vos serveurs quand SynapseCtrl est verrouillé. Vos jetons d\'accès admin ne sont alors chiffrés qu\'avec l\'Android Keystore, comme sans verrouillage. Désactivez les vérifications en arrière-plan dans Notifications pour les garder aussi protégés par votre code PIN. SynapseCtrl n\'a ni statistiques ni pistage.</string>
     <string name="hide_screenshots">Masquer dans les captures d\'écran</string>
     <string name="hide_screenshots_subtitle">Les captures et enregistrements d\'écran affichent un écran vide</string>

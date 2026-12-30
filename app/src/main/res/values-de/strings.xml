@@ -102,7 +102,7 @@
     <string name="group_privacy">Datenschutz und Sicherheit</string>
     <string name="app_lock">App-Sperre</string>
     <string name="app_lock_subtitle">Beim Öffnen von SynapseCtrl nach einer App-PIN (und optional deinem Fingerabdruck) fragen. Solange gesperrt, bleiben deine Admin-Zugriffstokens mit der PIN verschlüsselt und nichts wird an deine Server gesendet, außer du hast Hintergrundprüfungen eingeschaltet</string>
-    <string name="app_lock_footer">SynapseCtrl hat keine Analysen und kein Tracking. Es spricht nur mit deinen eigenen Synapse-Servern.</string>
+    <string name="app_lock_footer">SynapseCtrl hat keine Analysen und kein Tracking. Es spricht nur mit deinen eigenen Synapse-Servern und, für die Zustandsprüfungen, mit den öffentlichen Adressen, die sie nennen.</string>
     <string name="app_lock_footer_background">Hintergrundprüfungen sind eingeschaltet, sie können deine Server also auch erreichen, während SynapseCtrl gesperrt ist: Deine Admin-Zugriffstokens sind dann nur mit dem Android Keystore verschlüsselt, wie ohne App-Sperre. Schalte die Hintergrundprüfungen unter Benachrichtigungen aus, damit sie auch mit deiner PIN gesichert bleiben. SynapseCtrl hat keine Analysen und kein Tracking.</string>
     <string name="hide_screenshots">In Screenshots verbergen</string>
     <string name="hide_screenshots_subtitle">Screenshots und Bildschirmaufnahmen zeigen einen leeren Bildschirm</string>
