@@ -4,7 +4,13 @@ All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in
 
 ## v1.12.5 (2026-12-30)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.12.4 with the app lock on, where the PIN and the server were kept; a wrong PIN; the lock off and on again, with a restart after each; and the PIN page on its side, also in German and Dutch with large text. With normal and the largest text, dark and light: a rate limit saved, a file of a user quarantined, a report about a user deleted, a registration token made, and old media purged, each sent once; and the questions about a new password and about removing messages closed again, with nothing sent.
+
+**On an Android emulator:** every page, sheet and question that could be opened, in German and French with the largest text, upright and on its side.
+
+**Not tried:** a token saved in the very moment the lock goes off (a unit test covers it), a real Synapse server, and a real fingerprint.
 
 ### Fixed
 - **Turning the app lock off can't lose a server's token any more.** A token saved in the moment the lock went off could be saved with the lock's key, which is deleted right after. This was found by reading the code; nobody has seen it happen.
