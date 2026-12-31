@@ -8,7 +8,6 @@ Not checked on a phone yet.
 
 ### Fixed
 - The text under the app lock said that SynapseCtrl only talks to your own servers. That left something out: the health checks also connect to the public addresses your server names. The text says so now. What the app connects to hasn't changed.
-- With the keyboard open, a question with a field to type in keeps its buttons above the keyboard, also with the phone on its side.
 
 ## v1.12.5 (2026-12-30)
 
