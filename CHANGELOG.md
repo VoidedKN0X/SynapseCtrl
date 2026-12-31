@@ -4,7 +4,13 @@ All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in
 
 ## v1.12.7 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.12.6 with the app lock on, where the PIN and the server were kept, also after a restart; the lock off and on again, and the PIN page on its side, also in German and Dutch with large text. A display name and a rate limit changed with the phone on its side and the keyboard open, in English and in German with the largest text; and the number fields.
+
+**On an Android emulator:** the same questions, and each of these fields: 1.5 for the messages per second, the sign-ups of a token, the days of a purge and the limit of a redaction, and 12,5 for the burst count, were marked and nothing was sent; a whole number arrived as it was typed.
+
+**Not tried:** a real Synapse server, and a real fingerprint. The other questions with a field have the same new form; they weren't each opened again.
 
 ### Fixed
 - **With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.** The buttons stood behind the keyboard, and part of the field too, for example when you change a display name.
