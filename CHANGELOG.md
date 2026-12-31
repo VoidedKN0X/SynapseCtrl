@@ -12,6 +12,8 @@ Checked before this release was published, with a made-up Synapse server on a co
 
 **Not tried:** a token saved in the very moment the lock goes off (a unit test covers it), a real Synapse server, and a real fingerprint.
 
+**Correction (31 December 2026):** "every page, sheet and question" was too much. Two pages, creating a user and adding a server, had been measured in German, held upright, only with read-only mode on. They were measured afterwards with it off, on the same emulator: nothing was cut off or out of reach.
+
 ### Fixed
 - **Turning the app lock off can't lose a server's token any more.** A token saved in the moment the lock went off could be saved with the lock's key, which is deleted right after. This was found by reading the code; nobody has seen it happen.
 - With large text, more of these is shown before it's cut off: the names and explanations of settings and other rows, file names of a user's media, and reports. Buttons that don't fit beside each other go below each other.
