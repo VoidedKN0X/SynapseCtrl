@@ -69,6 +69,7 @@ import com.vknxworks.synapsectrl.ui.theme.CtrlColors
 import com.vknxworks.synapsectrl.ui.theme.CtrlType
 import com.vknxworks.synapsectrl.ui.theme.Gutter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Date
 import java.io.IOException
@@ -143,9 +144,12 @@ class ScreenActions(
         }
     }
 
-    /** Shows [message] in the snackbar. */
+    private var saying: Job? = null
+
+    /** Shows [message] in the snackbar at once: one still on the page, or still waiting, makes room for it. */
     fun say(message: String) {
-        scope.launch { snackbar.showSnackbar(message) }
+        saying?.cancel()
+        saying = scope.launch { snackbar.showSnackbar(message) }
     }
 }
 
