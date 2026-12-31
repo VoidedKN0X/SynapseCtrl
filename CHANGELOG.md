@@ -2,6 +2,14 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.6 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- The text under the app lock said that SynapseCtrl only talks to your own servers. That left something out: the health checks also connect to the public addresses your server names. The text says so now. What the app connects to hasn't changed.
+- With the keyboard open, a question with a field to type in keeps its buttons above the keyboard, also with the phone on its side.
+
 ## v1.12.5 (2026-12-30)
 
 Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.
