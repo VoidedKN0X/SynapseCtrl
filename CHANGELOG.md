@@ -4,9 +4,14 @@ All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in
 
 ## v1.12.6 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.12.5 with the app lock on, where the PIN and the server were kept, also after a restart; a wrong PIN, and the PIN page on its side; the changed text in English, German, French and Dutch; the search fields and the low fields with the keyboard open. Every switch and choice of the settings and the notifications, still there after a new start, and the settings file saved and read back in. Registration tokens made, changed and deleted; old media, one file and media by its ID removed or quarantined; a user made and changed: each sent once.
+
+**Not tried:** a real Synapse server, and a real fingerprint.
 
 ### Fixed
+- **After a change, the page shows the new state at once.** For about four seconds it still showed the old one, and a second change made in that time was dropped without a word. This was the case for users, rooms, media, reports and registration tokens.
 - The text under the app lock said that SynapseCtrl only talks to your own servers. That left something out: the health checks also connect to the public addresses your server names. The text says so now. What the app connects to hasn't changed.
 - When creating a user, sending a server notice or adding a server, a field low on the page no longer ends up behind the keyboard.
 - With the phone on its side and the keyboard open, the word you type to search is in sight on the Rooms and Users tabs. It stood behind the keyboard.
