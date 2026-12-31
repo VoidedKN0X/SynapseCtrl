@@ -9,6 +9,7 @@ Not checked on a phone yet.
 ### Fixed
 - The text under the app lock said that SynapseCtrl only talks to your own servers. That left something out: the health checks also connect to the public addresses your server names. The text says so now. What the app connects to hasn't changed.
 - When creating a user, sending a server notice or adding a server, a field low on the page no longer ends up behind the keyboard.
+- With the phone on its side and the keyboard open, the word you type to search is in sight on the Rooms and Users tabs. It stood behind the keyboard.
 
 ## v1.12.5 (2026-12-30)
 
