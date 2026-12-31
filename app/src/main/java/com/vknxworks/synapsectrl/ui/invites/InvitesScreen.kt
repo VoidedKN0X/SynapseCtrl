@@ -258,8 +258,9 @@ private fun TokenDialog(
     var expiry by remember { mutableStateOf(if (existing == null) Expiry.WEEK else if (existing.expiryTime == null) Expiry.NEVER else Expiry.WEEK) }
     var keepExpiry by remember { mutableStateOf(existing?.expiryTime != null) }
     val tokenOk = token.isEmpty() || (token.length <= 64 && token.all { it.isLetterOrDigit() && it.code < 128 || it in "._~-" })
-    val usesN = uses.toIntOrNull()
-    val usesOk = uses.isEmpty() || (usesN != null && usesN > 0)
+    // As typed: with the point left out, 1.5 became 15.
+    val usesN = uses.trim().toIntOrNull()
+    val usesOk = uses.isBlank() || (usesN != null && usesN > 0)
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         // Its own window, opened at once from the New invite shortcut: secure by itself, not only through the screen.
@@ -279,7 +280,7 @@ private fun TokenDialog(
                     )
                 }
                 CtrlTextField(
-                    value = uses, onValueChange = { uses = it.filter(Char::isDigit) }, singleLine = true,
+                    value = uses, onValueChange = { uses = it.take(12) }, singleLine = true,
                     label = { Text(stringResource(R.string.token_uses_allowed)) },
                     supportingText = { Text(stringResource(R.string.token_uses_hint)) },
                     isError = !usesOk,

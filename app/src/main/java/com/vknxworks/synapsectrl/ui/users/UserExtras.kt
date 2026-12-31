@@ -141,7 +141,8 @@ fun ThreepidsDialog(user: AdminUser, onDismiss: () -> Unit, onSave: (List<Threep
 fun RedactUserDialog(user: AdminUser, rooms: Int?, onDismiss: () -> Unit, onConfirm: (reason: String?, limit: Int) -> Unit) {
     var reason by remember { mutableStateOf("") }
     var limit by remember { mutableStateOf("1000") }
-    val n = limit.toIntOrNull()?.takeIf { it in 1..100_000 }
+    // As typed: with the point left out, 1.5 became 15.
+    val n = limit.trim().toIntOrNull()?.takeIf { it in 1..100_000 }
     TypedConfirmDialog(
         title = stringResource(R.string.redact_user_title, user.label),
         body = if (rooms != null) pluralStringResource(R.plurals.redact_user_body, rooms, rooms) else stringResource(R.string.redact_user_body_unknown),
@@ -157,7 +158,7 @@ fun RedactUserDialog(user: AdminUser, rooms: Int?, onDismiss: () -> Unit, onConf
                     label = { Text(stringResource(R.string.redact_user_reason)) }, modifier = Modifier.fillMaxWidth(),
                 )
                 CtrlTextField(
-                    value = limit, onValueChange = { limit = it.filter(Char::isDigit).take(6) }, singleLine = true,
+                    value = limit, onValueChange = { limit = it.take(12) }, singleLine = true,
                     label = { Text(stringResource(R.string.redact_user_limit)) },
                     isError = n == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),

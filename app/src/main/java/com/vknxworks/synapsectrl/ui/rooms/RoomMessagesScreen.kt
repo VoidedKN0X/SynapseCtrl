@@ -217,7 +217,8 @@ private fun EventRow(e: RoomEvent, onClick: () -> Unit) {
 fun PurgeHistoryDialog(room: AdminRoom, onDismiss: () -> Unit, onConfirm: (days: Int, deleteLocal: Boolean) -> Unit) {
     var days by remember { mutableStateOf("90") }
     var local by remember { mutableStateOf(false) }
-    val n = days.toIntOrNull()?.takeIf { it in 1..36_500 }
+    // As typed: with the point left out, 1.5 became 15.
+    val n = days.trim().toIntOrNull()?.takeIf { it in 1..36_500 }
     TypedConfirmDialog(
         title = stringResource(R.string.purge_title, room.label),
         body = stringResource(R.string.purge_body),
@@ -228,7 +229,7 @@ fun PurgeHistoryDialog(room: AdminRoom, onDismiss: () -> Unit, onConfirm: (days:
         extra = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 CtrlTextField(
-                    value = days, onValueChange = { days = it.filter(Char::isDigit).take(5) }, singleLine = true,
+                    value = days, onValueChange = { days = it.take(12) }, singleLine = true,
                     label = { Text(stringResource(R.string.purge_days)) },
                     isError = n == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),

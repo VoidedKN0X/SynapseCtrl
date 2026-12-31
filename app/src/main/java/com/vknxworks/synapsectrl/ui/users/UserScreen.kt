@@ -535,8 +535,9 @@ fun TextInputDialog(title: String, initial: String, hint: String, onDismiss: () 
 private fun RateLimitDialog(current: RateLimit?, onDismiss: () -> Unit, onClear: () -> Unit, onSave: (Long, Long) -> Unit) {
     var mps by remember { mutableStateOf((current?.messagesPerSecond ?: 0).toString()) }
     var burst by remember { mutableStateOf((current?.burstCount ?: 0).toString()) }
-    val mpsN = mps.toLongOrNull()
-    val burstN = burst.toLongOrNull()
+    // As typed: with the point left out, 1.5 became 15.
+    val mpsN = mps.trim().toLongOrNull()?.takeIf { it >= 0 }
+    val burstN = burst.trim().toLongOrNull()?.takeIf { it >= 0 }
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rate_limit)) },
@@ -545,12 +546,14 @@ private fun RateLimitDialog(current: RateLimit?, onDismiss: () -> Unit, onClear:
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 22.dp else 10.dp)) {
                 Text(stringResource(R.string.rate_limit_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 CtrlTextField(
-                    value = mps, onValueChange = { mps = it.filter(Char::isDigit) }, singleLine = true,
+                    value = mps, onValueChange = { mps = it.take(12) }, singleLine = true,
+                    isError = mps.isNotBlank() && mpsN == null,
                     label = { Text(stringResource(R.string.messages_per_second)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
                 )
                 CtrlTextField(
-                    value = burst, onValueChange = { burst = it.filter(Char::isDigit) }, singleLine = true,
+                    value = burst, onValueChange = { burst = it.take(12) }, singleLine = true,
+                    isError = burst.isNotBlank() && burstN == null,
                     label = { Text(stringResource(R.string.burst_count)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
                 )
