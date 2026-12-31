@@ -126,13 +126,17 @@ class ScreenActions(
         scope.launch {
             try {
                 block()
-                if (success != null) snackbar.showSnackbar(success)
+                // Said on its own: waiting for it to go away kept the old state on the page for seconds, and the
+                // next change was dropped in that time.
+                if (success != null) say(success)
                 after()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: ApiError) {
                 reportError(e)
-                snackbar.showSnackbar(errorMessage(context, e, host()))
+                say(errorMessage(context, e, host()))
             } catch (e: Exception) {
-                snackbar.showSnackbar(errorMessage(context, e, host()))
+                say(errorMessage(context, e, host()))
             } finally {
                 busy = false
             }

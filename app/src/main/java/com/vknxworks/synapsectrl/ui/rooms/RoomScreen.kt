@@ -344,7 +344,7 @@ fun RoomScreen(roomId: String) {
             actions.run(null) {
                 val id = client.purgeHistory(roomId, System.currentTimeMillis() - days * 86_400_000L, deleteLocal).purgeId
                 // Without an id there is no status to follow: say it started instead of opening the dialog.
-                if (StatusPoll.followable(id)) purging = id else actions.snackbar.showSnackbar(context.getString(R.string.purge_started_no_status))
+                if (StatusPoll.followable(id)) purging = id else actions.say(context.getString(R.string.purge_started_no_status))
             }
         }
         Pending.Delete -> DeleteRoomDialog(
@@ -355,7 +355,7 @@ fun RoomScreen(roomId: String) {
             pending = null
             actions.run(null) {
                 val id = client.deleteRoom(roomId, block, purge, moveTo, name, message).deleteId
-                if (StatusPoll.followable(id)) deleting = id else actions.snackbar.showSnackbar(context.getString(R.string.delete_started_no_status))
+                if (StatusPoll.followable(id)) deleting = id else actions.say(context.getString(R.string.delete_started_no_status))
             }
         }
     }
