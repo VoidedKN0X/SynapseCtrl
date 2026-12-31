@@ -54,6 +54,7 @@ import com.vknxworks.synapsectrl.ui.components.CtrlSquareButton
 import com.vknxworks.synapsectrl.ui.components.CtrlTextButton
 import com.vknxworks.synapsectrl.ui.components.EmptyState
 import com.vknxworks.synapsectrl.ui.components.TabTitle
+import com.vknxworks.synapsectrl.ui.components.keyboardOnItsSide
 import com.vknxworks.synapsectrl.ui.components.topDivider
 import com.vknxworks.synapsectrl.ui.nav.LocalNavigator
 import com.vknxworks.synapsectrl.ui.nav.ScrollToTopOnReselect
@@ -145,7 +146,7 @@ fun RoomsScreen() {
     }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TabTitle(stringResource(R.string.tab_rooms))
+        if (!keyboardOnItsSide()) TabTitle(stringResource(R.string.tab_rooms))
         ConnectionBanner()
         SearchField(query, { query = it }, stringResource(R.string.rooms_search))
         Row(verticalAlignment = Alignment.CenterVertically) {

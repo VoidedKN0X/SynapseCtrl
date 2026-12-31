@@ -62,6 +62,7 @@ import androidx.compose.material.icons.outlined.AlternateEmail
 import com.vknxworks.synapsectrl.ui.components.EmptyState
 import com.vknxworks.synapsectrl.ui.components.GroupRow
 import com.vknxworks.synapsectrl.ui.components.TabTitle
+import com.vknxworks.synapsectrl.ui.components.keyboardOnItsSide
 import com.vknxworks.synapsectrl.ui.components.relativeTime
 import com.vknxworks.synapsectrl.ui.components.topDivider
 import com.vknxworks.synapsectrl.ui.nav.CreateUserRoute
@@ -165,7 +166,7 @@ fun UsersScreen() {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            TabTitle(stringResource(R.string.tab_users)) {
+            if (!keyboardOnItsSide()) TabTitle(stringResource(R.string.tab_users)) {
                 CtrlSquareButton(Icons.Outlined.VpnKey, stringResource(R.string.invites_title), onClick = { nav.navigate(InvitesRoute()) })
                 if (server?.readOnly == false) {
                     Spacer(Modifier.width(8.dp))
