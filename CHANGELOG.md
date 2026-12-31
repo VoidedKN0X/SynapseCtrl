@@ -2,6 +2,14 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.7 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- **With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.** The buttons stood behind the keyboard, and part of the field too, for example when you change a display name.
+- **A number typed with a point isn't ten times as high any more.** The fields for the rate limit, for how often a token can be used, and for deleting old messages left out every sign that isn't a digit, so 1.5 became 15. They now show what you type and mark what isn't a whole number, and nothing is sent until it is.
+
 ## v1.12.6 (2026-12-31)
 
 Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.
