@@ -15,6 +15,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <img src=".github/assets/screenshots/2-users.png" width="200" alt="Users">
 <img src=".github/assets/screenshots/3-user.png" width="200" alt="User">
 <img src=".github/assets/screenshots/4-rooms.png" width="200" alt="Rooms">
+<img src=".github/assets/screenshots/5-overview-light.png" width="200" alt="Overview light">
 </p>
 
 ## Features
