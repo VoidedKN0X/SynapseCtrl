@@ -34,7 +34,8 @@ import com.vknxworks.synapsectrl.data.admin.sendServerNotice
 import com.vknxworks.synapsectrl.data.admin.users
 import com.vknxworks.synapsectrl.data.api.ApiError
 import com.vknxworks.synapsectrl.ui.common.FilterRow
-import com.vknxworks.synapsectrl.ui.common.fullUserId
+import com.vknxworks.synapsectrl.ui.common.LocalUser
+import com.vknxworks.synapsectrl.ui.common.localUser
 import com.vknxworks.synapsectrl.ui.common.rememberScreenActions
 import com.vknxworks.synapsectrl.ui.components.ConfirmDialog
 import com.vknxworks.synapsectrl.ui.components.CtrlCard
@@ -66,7 +67,8 @@ fun ServerNoticeScreen(initialUser: String) {
     var confirm by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf<String?>(null) }
 
-    val target = if (everyone) null else user.trim().takeIf { it.isNotEmpty() }?.let { fullUserId(it, serverName) }
+    val who = if (everyone || user.isBlank()) null else localUser(user, serverName)
+    val target = (who as? LocalUser.Id)?.id
     val canSend = text.isNotBlank() && (everyone || target != null) && !actions.busy && server?.readOnly == false
 
     Box(Modifier.fillMaxSize()) {
@@ -83,7 +85,17 @@ fun ServerNoticeScreen(initialUser: String) {
                         CtrlTextField(
                             value = user, onValueChange = { user = it.trim() }, singleLine = true,
                             label = { Text(stringResource(R.string.notice_to)) },
-                            supportingText = { Text(target?.let { stringResource(R.string.notice_goes_to, it) } ?: stringResource(R.string.field_username_hint)) },
+                            isError = who != null && target == null,
+                            supportingText = {
+                                Text(
+                                    when (who) {
+                                        null -> stringResource(R.string.field_username_hint)
+                                        is LocalUser.Id -> stringResource(R.string.notice_goes_to, who.id)
+                                        LocalUser.BadName -> stringResource(R.string.notice_bad_name)
+                                        LocalUser.OtherServer -> stringResource(R.string.notice_other_server, serverName)
+                                    },
+                                )
+                            },
                             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                             modifier = Modifier.fillMaxWidth(),
                         )

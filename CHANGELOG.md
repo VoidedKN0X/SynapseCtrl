@@ -2,6 +2,25 @@
 
 All notable changes to SynapseCtrl. Every release on GitHub, in Obtainium and in the CtrlF-Droid repo uses the entry for its version.
 
+## v1.12.8 (2027-01-01)
+
+Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.12.7 with the app lock on, where a wrong PIN was refused, the right one opened the app and the server was kept.
+
+**On an Android emulator**, each time with what the server was sent: the rate limit window without a limit of its own, unchanged, half filled in, with a burst of 0, with 1.5, with 0 after the question, with a new limit and back to the server's default; a limit that couldn't be loaded; a server notice to a name no user can have, to a user of another server and to a right one; a display name opened and left as it was; registration tokens, unchanged and changed; the rate limit window in German, French and Dutch, also with the largest text; and the list for removing someone from a room, in six text sizes on its side and in three upright.
+
+**Not tried:** a real Synapse server, and a real fingerprint.
+
+### Fixed
+- **Saving a user's rate limit without changing it turned every limit off for that user. Please look at the users for whom you ever saved this window.** For a user without a limit of their own it showed 0 and 0, and "Save" sent that; for Synapse, 0 messages per second means no limit at all. Such a user's page now says "No rate limit"; "Back to the server default" puts the server's own limit back. The fields are empty now, the window says that the server's own limit applies, and nothing is sent unless you change something.
+- Typing 0 messages per second on purpose asks first. A burst of 0, with which a user couldn't send anything, and a number in only one of the two fields can't be saved, and the window says why. When the limit couldn't be loaded, it can't be changed.
+- **The number of sign-ups of a registration token that has ended can be changed again.** "Save" also sent its end date, and Synapse takes none that has passed. Now only what you changed is sent, and nothing when you changed nothing.
+- A server notice to a name no user can have, or to a user of another server, is marked and can't be sent.
+- A display name is only saved after a change.
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. SynapseCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v1.12.7 (2026-12-31)
 
 Checked before this release was published, with a made-up Synapse server on a computer and without a crash of SynapseCtrl.

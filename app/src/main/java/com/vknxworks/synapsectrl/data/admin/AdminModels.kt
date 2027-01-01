@@ -160,6 +160,42 @@ data class RateLimit(
     @SerialName("burst_count") val burstCount: Long? = null,
 ) {
     val isSet: Boolean get() = messagesPerSecond != null || burstCount != null
+
+    /** 0 messages per second: Synapse applies none of its limits to the user, whatever the burst is. */
+    val isOff: Boolean get() = messagesPerSecond == 0L
+}
+
+/** What the two fields of the rate limit window mean, next to what the server has now. */
+sealed interface LimitEdit {
+    /** The same as on the server: nothing to send. */
+    data object Unchanged : LimitEdit
+
+    /** Only one of the two: Synapse takes a missing one for 0. */
+    data object Half : LimitEdit
+
+    /** A burst of 0 with a limit: Synapse would refuse everything the user sends. */
+    data object Blocks : LimitEdit
+
+    /** Not a whole number of 0 or more. */
+    data class Wrong(val perSecondOk: Boolean, val burstOk: Boolean) : LimitEdit
+
+    /** 0 per second: no limit at all. To be asked first. */
+    data object Off : LimitEdit
+    data class Set(val perSecond: Long, val burst: Long) : LimitEdit
+}
+
+fun limitEdit(now: RateLimit, perSecond: String, burst: String): LimitEdit {
+    fun ok(s: String) = s.isBlank() || s.trim().toLongOrNull()?.let { it >= 0 } == true
+    if (!ok(perSecond) || !ok(burst)) return LimitEdit.Wrong(ok(perSecond), ok(burst))
+    val m = perSecond.trim().toLongOrNull()
+    val b = burst.trim().toLongOrNull()
+    return when {
+        m == now.messagesPerSecond && b == now.burstCount -> LimitEdit.Unchanged
+        m == 0L -> if (now.isOff) LimitEdit.Unchanged else LimitEdit.Off
+        m == null || b == null -> LimitEdit.Half
+        b == 0L -> LimitEdit.Blocks
+        else -> LimitEdit.Set(m, b)
+    }
 }
 
 /** GET /_synapse/admin/v1/users/<user_id>/media and the media in it. */

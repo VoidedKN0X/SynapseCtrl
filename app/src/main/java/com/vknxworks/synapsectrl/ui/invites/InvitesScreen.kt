@@ -201,7 +201,7 @@ fun InvitesScreen(createOnOpen: Boolean = false) {
             onDelete = { pending = Pending.Delete(p.token) },
         ) { _, uses, expiry ->
             pending = null
-            actions.run(context.getString(R.string.done_saved), after = { reload++ }) { client.updateRegistrationToken(p.token.token, uses, expiry) }
+            actions.run(context.getString(R.string.done_saved), after = { reload++ }) { client.updateRegistrationToken(p.token, uses, expiry) }
         }
         is Pending.Delete -> ConfirmDialog(
             title = stringResource(R.string.delete_token_title, p.token.token),
@@ -261,6 +261,9 @@ private fun TokenDialog(
     // As typed: with the point left out, 1.5 became 15.
     val usesN = uses.trim().toIntOrNull()
     val usesOk = uses.isBlank() || (usesN != null && usesN > 0)
+    // Nothing changed on a token that is there: nothing to send.
+    val changed = existing == null || usesN != existing.usesAllowed ||
+        !(keepExpiry || (existing.expiryTime == null && expiry == Expiry.NEVER))
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         // Its own window, opened at once from the New invite shortcut: secure by itself, not only through the screen.
@@ -318,7 +321,7 @@ private fun TokenDialog(
                     else expiry.days?.let { System.currentTimeMillis() + it * 86_400_000L }
                     onSave(token.ifBlank { null }, usesN, expiryMs)
                 },
-                enabled = tokenOk && usesOk,
+                enabled = tokenOk && usesOk && changed,
             ) { Text(stringResource(if (existing == null) R.string.create_and_share else R.string.save)) }
         },
         dismissButton = { CtrlTextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },

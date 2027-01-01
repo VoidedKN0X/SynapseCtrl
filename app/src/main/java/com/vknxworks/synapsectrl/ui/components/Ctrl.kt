@@ -120,6 +120,7 @@ import com.vknxworks.synapsectrl.ui.lock.LocalOverLock
 import com.vknxworks.synapsectrl.ui.lock.findActivity
 import com.vknxworks.synapsectrl.ui.lock.lockCovering
 import com.vknxworks.synapsectrl.ui.theme.CtrlColors
+import com.vknxworks.synapsectrl.ui.theme.LocalCtrlColors
 import com.vknxworks.synapsectrl.ui.theme.CtrlShapes
 import com.vknxworks.synapsectrl.ui.theme.CtrlType
 
@@ -215,7 +216,9 @@ fun CtrlSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
+    // In light mode the darker accent: a white knob on the pale one is hard to see.
+    val on = if (LocalCtrlColors.current.isDark) CtrlColors.Accent else CtrlColors.AccentText
+    val track by animateColorAsState(if (checked) on else CtrlColors.SwitchOff, label = "switch-track")
     val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchOffKnob, label = "switch-knob")
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-x")
     val toggle = if (onCheckedChange != null) {
@@ -595,6 +598,7 @@ fun CtrlSheet(
     if (!windowAllowed()) return
     val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = shape,

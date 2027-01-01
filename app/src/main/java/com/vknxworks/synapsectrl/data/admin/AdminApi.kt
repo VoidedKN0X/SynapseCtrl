@@ -337,14 +337,15 @@ suspend fun SynapseClient.createRegistrationToken(token: String?, usesAllowed: I
     )
 
 /** PUT /_synapse/admin/v1/registration_tokens/<token>: null means unlimited / never expires. */
-suspend fun SynapseClient.updateRegistrationToken(token: String, usesAllowed: Int?, expiryTime: Long?): RegistrationToken =
+/** Sends only what is different from [now]: Synapse refuses an expiry that has passed, also when it is the one the token has. */
+suspend fun SynapseClient.updateRegistrationToken(now: RegistrationToken, usesAllowed: Int?, expiryTime: Long?): RegistrationToken =
     decode(
         RegistrationToken.serializer(),
         put(
-            V1, "registration_tokens", token,
+            V1, "registration_tokens", now.token,
             body = buildJsonObject {
-                put("uses_allowed", usesAllowed?.let { JsonPrimitive(it) } ?: JsonNull)
-                put("expiry_time", expiryTime?.let { JsonPrimitive(it) } ?: JsonNull)
+                if (usesAllowed != now.usesAllowed) put("uses_allowed", usesAllowed?.let { JsonPrimitive(it) } ?: JsonNull)
+                if (expiryTime != now.expiryTime) put("expiry_time", expiryTime?.let { JsonPrimitive(it) } ?: JsonNull)
             },
         ),
     )

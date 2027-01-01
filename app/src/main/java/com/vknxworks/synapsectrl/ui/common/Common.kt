@@ -98,6 +98,29 @@ fun fullUserId(typed: String, serverName: String): String {
     }
 }
 
+/** Who a typed name is: a user this server can have, or why not. */
+sealed interface LocalUser {
+    data class Id(val id: String) : LocalUser
+
+    /** No user can have this name. */
+    data object BadName : LocalUser
+    data object OtherServer : LocalUser
+}
+
+/**
+ * The same as [fullUserId], if this server can have such a user. Old accounts may have names that
+ * can't be made any more: every printable ASCII character but ":" (Matrix spec, historical user IDs).
+ */
+fun localUser(typed: String, serverName: String): LocalUser {
+    val id = fullUserId(typed, serverName)
+    val name = id.drop(1).substringBefore(':')
+    return when {
+        name.isEmpty() || id.length > 255 || name.startsWith("@") || name.any { it !in '!'..'~' } -> LocalUser.BadName
+        id.substringAfter(':') != serverName -> LocalUser.OtherServer
+        else -> LocalUser.Id(id)
+    }
+}
+
 /** A strong random password: 20 characters from letters, digits and a few symbols. */
 fun strongPassword(): String {
     val chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_.!@#%"

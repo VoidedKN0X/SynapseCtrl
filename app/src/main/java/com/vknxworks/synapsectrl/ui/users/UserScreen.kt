@@ -60,6 +60,7 @@ import com.vknxworks.synapsectrl.R
 import com.vknxworks.synapsectrl.container
 import com.vknxworks.synapsectrl.data.admin.AdminDevice
 import com.vknxworks.synapsectrl.data.admin.AdminUser
+import com.vknxworks.synapsectrl.data.admin.LimitEdit
 import com.vknxworks.synapsectrl.data.admin.RateLimit
 import com.vknxworks.synapsectrl.data.admin.Threepid
 import com.vknxworks.synapsectrl.data.admin.redactUser
@@ -78,6 +79,7 @@ import com.vknxworks.synapsectrl.data.admin.resetPassword
 import com.vknxworks.synapsectrl.data.admin.setAdmin
 import com.vknxworks.synapsectrl.data.admin.setDisplayName
 import com.vknxworks.synapsectrl.data.admin.setLocked
+import com.vknxworks.synapsectrl.data.admin.limitEdit
 import com.vknxworks.synapsectrl.data.admin.setRateLimit
 import com.vknxworks.synapsectrl.data.admin.setShadowBanned
 import com.vknxworks.synapsectrl.data.admin.setSuspended
@@ -303,12 +305,13 @@ fun UserScreen(userId: String) {
                             when {
                                 rl == null -> stringResource(R.string.couldnt_load)
                                 !rl.isSet -> stringResource(R.string.rate_limit_default)
-                                rl.messagesPerSecond == 0L && rl.burstCount == 0L -> stringResource(R.string.rate_limit_off)
+                                rl.isOff -> stringResource(R.string.rate_limit_off)
                                 else -> stringResource(R.string.rate_limit_value, rl.messagesPerSecond ?: 0, rl.burstCount ?: 0)
                             },
                             icon = Icons.Outlined.Speed,
-                            showChevron = !readOnly,
-                            onClick = if (!readOnly) ({ pending = Pending.RateLimitEdit }) else null,
+                            // What couldn't be loaded can't be changed either: the window wouldn't know what there is.
+                            showChevron = !readOnly && rl != null,
+                            onClick = if (!readOnly && rl != null) ({ pending = Pending.RateLimitEdit }) else null,
                         )
                     }
 
@@ -399,7 +402,8 @@ fun UserScreen(userId: String) {
             onDismiss = { pending = null },
         ) { name -> change(R.string.done_saved) { client.setDisplayName(userId, name.trim()) } }
         Pending.RateLimitEdit -> RateLimitDialog(
-            current = info?.rateLimit,
+            userId = userId,
+            current = info?.rateLimit ?: RateLimit(),
             onDismiss = { pending = null },
             onClear = { change(R.string.done_saved) { client.clearRateLimit(userId) } },
         ) { mps, burst -> change(R.string.done_saved) { client.setRateLimit(userId, mps, burst) } }
@@ -526,41 +530,67 @@ fun TextInputDialog(title: String, initial: String, hint: String, onDismiss: () 
                 CtrlTextField(value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { CtrlTextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { CtrlTextButton(onClick = { onSave(text) }, enabled = text.trim() != initial.trim()) { Text(stringResource(R.string.save)) } },
         dismissButton = { CtrlTextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
+/**
+ * The override of Synapse's message limit for this user. Without one both fields are empty, and nothing is
+ * sent that wasn't typed: a 0 per second isn't "not set", it turns every limit off for the user.
+ */
 @Composable
-private fun RateLimitDialog(current: RateLimit?, onDismiss: () -> Unit, onClear: () -> Unit, onSave: (Long, Long) -> Unit) {
-    var mps by remember { mutableStateOf((current?.messagesPerSecond ?: 0).toString()) }
-    var burst by remember { mutableStateOf((current?.burstCount ?: 0).toString()) }
-    // As typed: with the point left out, 1.5 became 15.
-    val mpsN = mps.trim().toLongOrNull()?.takeIf { it >= 0 }
-    val burstN = burst.trim().toLongOrNull()?.takeIf { it >= 0 }
+private fun RateLimitDialog(userId: String, current: RateLimit, onDismiss: () -> Unit, onClear: () -> Unit, onSave: (Long, Long) -> Unit) {
+    var mps by remember { mutableStateOf(current.messagesPerSecond?.toString().orEmpty()) }
+    var burst by remember { mutableStateOf(current.burstCount?.toString().orEmpty()) }
+    var askOff by remember { mutableStateOf(false) }
+    val edit = limitEdit(current, mps, burst)
+    val hint = when (edit) {
+        LimitEdit.Half -> R.string.rate_limit_both
+        LimitEdit.Blocks -> R.string.rate_limit_blocks
+        is LimitEdit.Wrong -> R.string.rate_limit_whole
+        else -> null
+    }
+    if (askOff) {
+        ConfirmDialog(
+            title = stringResource(R.string.rate_limit_off_title, userId),
+            body = stringResource(R.string.rate_limit_off_body),
+            confirmLabel = stringResource(R.string.rate_limit_off_confirm),
+            onDismiss = { askOff = false },
+            onConfirm = { onSave(0, 0) },
+        )
+        return
+    }
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rate_limit)) },
         text = {
             // A label that takes two lines at large text reaches above its field.
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (LocalDensity.current.fontScale > 1.3f) 22.dp else 10.dp)) {
+                if (!current.isSet) Text(stringResource(R.string.rate_limit_none_now), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.rate_limit_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 CtrlTextField(
                     value = mps, onValueChange = { mps = it.take(12) }, singleLine = true,
-                    isError = mps.isNotBlank() && mpsN == null,
+                    isError = edit is LimitEdit.Wrong && !edit.perSecondOk,
                     label = { Text(stringResource(R.string.messages_per_second)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
                 )
                 CtrlTextField(
                     value = burst, onValueChange = { burst = it.take(12) }, singleLine = true,
-                    isError = burst.isNotBlank() && burstN == null,
+                    isError = edit == LimitEdit.Blocks || (edit is LimitEdit.Wrong && !edit.burstOk),
                     label = { Text(stringResource(R.string.burst_count)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
                 )
-                if (current?.isSet == true) CtrlTextButton(onClick = onClear) { Text(stringResource(R.string.rate_limit_reset)) }
+                hint?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                if (current.isSet) CtrlTextButton(onClick = onClear) { Text(stringResource(R.string.rate_limit_reset)) }
             }
         },
-        confirmButton = { CtrlTextButton(onClick = { onSave(mpsN ?: 0, burstN ?: 0) }, enabled = mpsN != null && burstN != null) { Text(stringResource(R.string.save)) } },
+        confirmButton = { 
+            CtrlTextButton(
+                onClick = { if (edit is LimitEdit.Set) onSave(edit.perSecond, edit.burst) else askOff = true },
+                enabled = edit is LimitEdit.Set || edit == LimitEdit.Off,
+            ) { Text(stringResource(R.string.save)) }
+        },
         dismissButton = { CtrlTextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
